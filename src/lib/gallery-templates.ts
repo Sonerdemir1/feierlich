@@ -83,11 +83,35 @@ export const PHOTO_BACKGROUND: Record<string, { src: string; tint: string }> = {
   "dugun-foto-elmas": { src: "/images/templates/palace-ballroom-gold.jpg", tint: "250,243,228" },
   "dugun-foto-zumrut": { src: "/images/templates/malachite-emerald-gold.jpg", tint: "11,42,30" },
   "dugun-foto-yakut": { src: "/images/templates/red-roses-candlelight.jpg", tint: "246,236,217" },
-  "kina-kirmizi": { src: "/images/templates/iznik-floral.jpg", tint: "122,20,40" },
-  "kraliyet-moru": { src: "/images/templates/iznik-floral.jpg", tint: "46,26,71" },
-  // Sünnet zeigt keine echten Zeremonie-Fotos (Kinder) — stattdessen dasselbe
-  // Iznik-Fliesenmuster wie Kına/Nişan, nur blau statt rot/lila getönt.
-  "sehzade-mavisi": { src: "/images/templates/iznik-floral.jpg", tint: "14,47,90" },
+  // Vierte Foto-Runde — diese 10 Düğün-Vorlagen haben bereits ein fertiges
+  // Kartenmotiv ueber previewUrl/cardImageUrl (siehe dugun-blanko/*.jpg in
+  // seed.ts), das fuer die Haupt-Kartenansicht (HeroCard.tsx) Vorrang hat
+  // und davon UNBERUEHRT bleibt. Dieser Eintrag hier wird nur als Fallback-
+  // Foto fuer den Ablaufplan-Zweispalter genutzt (e/[slug]/page.tsx,
+  // agendaPhotoUrl), wenn das Paar kein eigenes Titelbild hochgeladen hat —
+  // vorher fiel das dort auf gar kein Bild zurueck.
+  "dugun-01": { src: "/images/templates/dugun-01-fildisi-saray.jpg", tint: "250,243,228" },
+  "dugun-02": { src: "/images/templates/dugun-02-altin-kemer.jpg", tint: "251,244,232" },
+  "dugun-04": { src: "/images/templates/dugun-04-yesil-tac.jpg", tint: "11,42,30" },
+  "dugun-05": { src: "/images/templates/dugun-05-bordo-cerceve.jpg", tint: "246,236,217" },
+  "dugun-07": { src: "/images/templates/dugun-07-gul-kemeri.jpg", tint: "251,243,230" },
+  "dugun-09": { src: "/images/templates/dugun-09-lacivert-nakis.jpg", tint: "16,27,54" },
+  "dugun-11": { src: "/images/templates/dugun-11-altin-yaprak.jpg", tint: "251,244,230" },
+  "dugun-12": { src: "/images/templates/dugun-12-ince-altin.jpg", tint: "252,246,236" },
+  "dugun-14": { src: "/images/templates/dugun-14-mavi-bahar.jpg", tint: "250,244,233" },
+  "hochzeit-elegant-gold": { src: "/images/templates/hochzeit-elegant-gold.jpg", tint: "250,246,239" },
+  // Eigenes Henna-Nacht-Motiv (Mandala, Laternen, Kerzen, Rosenblätter)
+  // statt des wiederverwendeten Iznik-Fliesenmusters — bespoke statt
+  // umgefärbter Platzhalter.
+  "kina-kirmizi": { src: "/images/templates/kina-henna.jpg", tint: "122,20,40" },
+  // Eigenes lila Blueten-Motiv statt des wiederverwendeten Iznik-Fliesen-
+  // musters (nur lila statt rot getönt) — schliesst dieselbe Luecke wie
+  // kina-kirmizi/sehzade-mavisi oben.
+  "kraliyet-moru": { src: "/images/templates/kraliyet-moru.jpg", tint: "46,26,71" },
+  // Eigenes Sünnet-Motiv (Halbmond, Stern, Prinzenkrone) statt des
+  // wiederverwendeten rot/lila Iznik-Musters nur blau getönt — vorher gab
+  // es hier kein echtes, zur Kategorie passendes Bild (siehe Git-Historie).
+  "sehzade-mavisi": { src: "/images/templates/sehzade-tac.jpg", tint: "14,47,90" },
   "minimal-ivory": { src: "/images/templates/wedding-aisle-classic.jpg", tint: "250,246,239" },
   botanico: { src: "/images/templates/fern-greenery.jpg", tint: "243,236,223" },
   "roman-script": { src: "/images/templates/rose-tulip-bouquet.jpg", tint: "240,217,204" },
@@ -98,6 +122,12 @@ export const PHOTO_BACKGROUND: Record<string, { src: string; tint: string }> = {
   // die restlichen tuerkischen Kategorien (Kına Gecesi, Nişan, Sünnet) ab,
   // die bisher nur je eine von drei Vorlagen mit Foto hatten. Tint jeweils
   // die eigene "background"-Vorlagenfarbe aus seed.ts, als r,g,b.
+  //
+  // Vierte Runde: die ersten fuenf Fotos hier waren generische Stock-
+  // Nahaufnahmen ganz ohne freien Textbereich (Fliesen-Textur, Spitzen-
+  // Makro, Blumenstrauss-Produktfoto) — gegen eigens als Karte gestaltete
+  // Motive mit klarer Freiflaeche fuer den Text ausgetauscht (Dateiname
+  // bleibt gleich, nur der Bildinhalt ist neu).
   "oya-lace": { src: "/images/templates/oya-lace.jpg", tint: "250,246,239" },
   "nar-cicegi": { src: "/images/templates/nar-cicegi.jpg", tint: "247,227,217" },
   "soz-guemuesue": { src: "/images/templates/soz-guemuesue.jpg", tint: "251,234,238" },

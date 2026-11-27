@@ -1493,7 +1493,14 @@ a.card:hover {
   inset: 30px 0 0 0;
   overflow-y: auto;
   overflow-x: hidden;
-  border-radius: 0 0 34px 34px;
+  /* Kein eigener border-radius hier — .studio-phone-frame (Elternelement)
+     hat bereits overflow:hidden + eigenen radius und clippt dadurch schon
+     alles, auch die unteren Ecken dieses Screens. Ein zweiter, redundanter
+     Radius-Clip direkt auf diesem Scroll-Container (noch dazu absolut
+     positioniert) loeste in Chrome einen Compositing-Bug aus: Inhalt, der
+     tief hineingescrollt wurde (z. B. die Paar-Fotos/Namen), blieb komplett
+     unsichtbar (kein Paint), obwohl Layout/DOM/Hit-Testing alles korrekt
+     waren (live mit getComputedStyle/elementFromPoint verifiziert). */
   background: var(--ivory);
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -1501,49 +1508,10 @@ a.card:hover {
 .studio-phone-screen::-webkit-scrollbar {
   display: none;
 }
-/* Bugfix (Nutzer-Feedback, woertlich: "nicht das Gesamt-Smartphone... die
-   Bilder sind uebereinander, Lukas steht mehr nach rechts, Anna mehr nach
-   links... die restlichen Sachen sind nicht zu sehen"): Abschnitte wie
-   CoupleIntro haben eigene, auf die ECHTE Fensterbreite reagierende
-   Medienquery-Breakpoints ("nebeneinander auf Desktop, gestapelt auf
-   Mobil") — in der schmalen 420px-Box des Handy-Rahmens sieht der Browser
-   aber weiterhin die volle Fensterbreite und rendert faelschlich die
-   Desktop-Variante, zusammengequetscht. Echte CSS-Container-Queries
-   waeren die saubere Loesung, haetten aber jeden betroffenen Abschnitt im
-   ganzen Projekt angefasst. Stattdessen loest sich der Rahmen komplett
-   auf, sobald der Umschlag offen ist (siehe envelopeOpened-State in
-   DesignStudio.tsx, von EnvelopeOpen/VideoEnvelope per onOpenChange
-   gemeldet) — die Karte bekommt dann wieder ihre normale, volle Breite
-   zum Bearbeiten, in der alle Breakpoints wieder zur echten
-   Fensterbreite passen. Der Handy-Rahmen bleibt dadurch auf den
-   geschlossenen Umschlag beschraenkt, wo er unproblematisch ist (kein
-   breakpoint-abhaengiger Inhalt). */
-.studio-phone-frame.is-open {
-  width: 100%;
-  aspect-ratio: unset;
-  border: none;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.studio-phone-frame.is-open .studio-phone-notch {
-  opacity: 0;
-  pointer-events: none;
-}
-.studio-phone-frame.is-open .studio-phone-screen {
-  position: static;
-  inset: auto;
-  overflow: visible;
-  border-radius: 0;
-  background: none;
-}
 @media (max-width: 520px) {
   .studio-phone-frame {
     border-width: 8px;
     border-radius: 36px;
-  }
-  .studio-phone-screen {
-    border-radius: 0 0 28px 28px;
   }
 }
 .studio-panel-sticky {
@@ -3487,6 +3455,23 @@ footer a:hover {
      Karte in beiden Kontexten korrekt, ohne auf der echten Gaeste-Seite
      (dort bereits volle Breite) etwas zu aendern. */
   max-width: 100%;
+  /* Nutzer-Feedback, woertlich: "ich habe doch gesagt, das soll ALLES in
+     dem Smartphone gemacht werden" — der Handy-Rahmen in DesignStudio.tsx
+     (.studio-phone-frame) bleibt deshalb dauerhaft bestehen, auch nach dem
+     Oeffnen des Umschlags, statt sich zur vollen Seitenbreite aufzuloesen.
+     Das deckt aber den eigentlichen Grund auf, warum er sich vorher
+     aufloesen musste: @media (max-width:760px) weiter unten (die "Mobil"-
+     Variante von CoupleIntro, Hero, StoryTimeline etc.) prueft die ECHTE
+     Fensterbreite, nicht die Breite von .iv-page selbst — in der schmalen
+     Box des Rahmens auf einem breiten Desktop-Fenster griff die Regel
+     darum nie, der Inhalt rendete gequetscht seine Desktop-Variante.
+     container-type:inline-size macht .iv-page selbst zum Container-Query-
+     Bezug — @container (max-width:760px) (derselbe Block, nur umbenannt)
+     prueft dadurch .iv-page's EIGENE gerenderte Breite (im Rahmen ~420px,
+     auf der echten Gaeste-Seite die volle Fensterbreite) statt der
+     Fensterbreite. Funktioniert dadurch in beiden Kontexten korrekt, ohne
+     dass sich irgendetwas an der echten Gaeste-Seite (/e/[slug]) aendert. */
+  container-type: inline-size;
   --iv-ink: var(--ink);
   --iv-ink-soft: var(--ink-soft);
   --iv-accent: var(--gold);
@@ -4041,7 +4026,9 @@ footer a:hover {
   opacity: 0.75;
 }
 
-@media (max-width: 760px) {
+/* @container statt @media (siehe Kommentar bei .iv-page) — sonst
+   unveraendert, derselbe Block/dieselben Regeln wie zuvor. */
+@container (max-width: 760px) {
   .iv-events-grid {
     grid-template-columns: 1fr;
   }

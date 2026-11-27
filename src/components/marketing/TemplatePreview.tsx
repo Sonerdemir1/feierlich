@@ -347,7 +347,7 @@ export function TemplatePreview({ layoutKey }: { layoutKey: string }) {
           className="tpl-prev"
           style={{
             backgroundImage:
-              "linear-gradient(180deg, rgba(122,20,40,0.55) 0%, rgba(122,20,40,0.78) 55%, rgba(122,20,40,0.94) 100%), url(/images/templates/iznik-floral.jpg)",
+              "linear-gradient(180deg, rgba(122,20,40,0.55) 0%, rgba(122,20,40,0.78) 55%, rgba(122,20,40,0.94) 100%), url(/images/templates/kina-henna.jpg)",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -549,7 +549,7 @@ export function TemplatePreview({ layoutKey }: { layoutKey: string }) {
           className="tpl-prev"
           style={{
             backgroundImage:
-              "linear-gradient(180deg, rgba(46,26,71,0.55) 0%, rgba(46,26,71,0.78) 55%, rgba(46,26,71,0.94) 100%), url(/images/templates/iznik-floral.jpg)",
+              "linear-gradient(180deg, rgba(46,26,71,0.55) 0%, rgba(46,26,71,0.78) 55%, rgba(46,26,71,0.94) 100%), url(/images/templates/kraliyet-moru.jpg)",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -591,7 +591,7 @@ export function TemplatePreview({ layoutKey }: { layoutKey: string }) {
           className="tpl-prev"
           style={{
             backgroundImage:
-              "linear-gradient(180deg, rgba(14,47,90,0.55) 0%, rgba(14,47,90,0.78) 55%, rgba(14,47,90,0.94) 100%), url(/images/templates/iznik-floral.jpg)",
+              "linear-gradient(180deg, rgba(14,47,90,0.55) 0%, rgba(14,47,90,0.78) 55%, rgba(14,47,90,0.94) 100%), url(/images/templates/sehzade-tac.jpg)",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -602,11 +602,7 @@ export function TemplatePreview({ layoutKey }: { layoutKey: string }) {
           <CornerMotif color="#D4AF37" corner="tr" />
           <CornerMotif color="#D4AF37" corner="bl" />
           <CornerMotif color="#D4AF37" corner="br" />
-          <svg width="32" height="24" viewBox="0 0 32 24" style={{ marginBottom: 8, zIndex: 1, position: "relative" }} fill="none" stroke="#D4AF37" strokeWidth="1.3">
-            <path d="M2 20 L2 11 L8 16 L16 6 L24 16 L30 11 L30 20 Z" />
-            <circle cx="16" cy="4" r="1.5" fill="#D4AF37" stroke="none" />
-          </svg>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 18, color: "#FAF6EF", zIndex: 1, position: "relative" }}>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: 18, color: "#FAF6EF", zIndex: 1, position: "relative", marginTop: 170 }}>
             Kaan
           </div>
           <div style={{ fontSize: 9, letterSpacing: "0.14em", color: "#D4AF37", marginTop: 8, zIndex: 1, position: "relative" }}>

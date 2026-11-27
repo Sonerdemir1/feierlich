@@ -36,7 +36,6 @@ export function EnvelopeOpen({
   accent,
   primary,
   category,
-  onOpenChange,
   children,
 }: {
   background: string;
@@ -47,11 +46,6 @@ export function EnvelopeOpen({
   // envelopeMaterialFor() in TemplateGallery.tsx). Faellt auf die reine
   // Farb-Heuristik zurueck, wenn eine Aufrufstelle sie (noch) nicht hat.
   category?: string;
-  // Optional — meldet dem Aufrufer, sobald der Umschlag offen ist (siehe
-  // DesignStudio.tsx: braucht das, um den Handy-Rahmen nach dem Oeffnen
-  // wieder zu verlassen, da dessen schmale Breite sonst mit Layouts
-  // kollidiert, die auf echte Viewport-Breakpoints angewiesen sind).
-  onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }) {
   const [phase, setPhase] = useState<"closed" | "opening" | "open">("closed");
@@ -72,21 +66,10 @@ export function EnvelopeOpen({
     if (phase !== "closed") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("open");
-      onOpenChange?.(true);
       return;
     }
     setPhase("opening");
     setTimeout(() => setPhase("open"), 920);
-    // Bugfix-Nachtrag (Nutzer-Feedback, woertlich: "boom, auf einmal ist
-    // diese Karte da... nicht das Gesamt-Smartphone"): onOpenChange (loest
-    // in DesignStudio.tsx den Handy-Rahmen auf) feuerte bisher im selben
-    // Moment wie setPhase("open") — Karteninhalt-Einblendung UND Rahmen-
-    // Aufloesung passierten dadurch gleichzeitig, das las sich wie ein
-    // einziger harter Schnitt. Jetzt zeitlich entzerrt: der Umschlag ist
-    // zuerst fertig offen (Inhalt sichtbar, noch innerhalb des Rahmens),
-    // der Rahmen loest sich erst 480ms spaeter auf — zwei spuerbar
-    // getrennte Beats statt einem.
-    if (onOpenChange) setTimeout(() => onOpenChange(true), 1400);
   }
 
   return (

@@ -6,25 +6,12 @@ import { useRef, useState, type ReactNode } from "react";
 // (Bildsequenz) — spielt beim Antippen ein vom Gastgeber hochgeladenes
 // Video ab, danach erscheint die eigentliche Einladung. "Überspringen"
 // bleibt jederzeit erreichbar, falls jemand nicht warten will.
-export function VideoEnvelope({
-  videoUrl,
-  primary,
-  onOpenChange,
-  children,
-}: {
-  videoUrl: string;
-  primary: string;
-  // Optional — siehe gleichnamige Prop in EnvelopeOpen.tsx (DesignStudio.tsx
-  // braucht sie fuer den Handy-Rahmen).
-  onOpenChange?: (open: boolean) => void;
-  children: ReactNode;
-}) {
+export function VideoEnvelope({ videoUrl, primary, children }: { videoUrl: string; primary: string; children: ReactNode }) {
   const [phase, setPhase] = useState<"idle" | "playing" | "done">("idle");
   const videoRef = useRef<HTMLVideoElement>(null);
 
   function finish() {
     setPhase("done");
-    onOpenChange?.(true);
   }
 
   function handleTap() {
