@@ -9,6 +9,7 @@ import { WEDDING_PARTY_ROLES, defaultWeddingPartyMembers, type WeddingPartyRole 
 import { defaultAgendaItems } from "@/lib/agenda";
 import { putObject } from "@/lib/storage";
 import type { PhotoShape } from "@/lib/photo-shape";
+import { lookKeyFrom } from "@/lib/looks";
 
 const VALID_PHOTO_SHAPES = new Set<string>(["rect", "circle", "star", "polaroid"]);
 
@@ -216,7 +217,9 @@ export async function POST(request: Request) {
   // oder Strasse) — eine Naeherung, aber deutlich naeher an einem echten
   // Namen als die volle Adresse. Der Kunde kann ihn im Dashboard jederzeit
   // korrigieren.
-  const locationName = locationText ? locationText.split(",")[0].trim() : null;
+  // /erstellen fragt den Saalnamen eigens ab, der alte Customizer nicht.
+  const givenName = typeof draft.locationName === "string" ? draft.locationName.trim() : "";
+  const locationName = givenName || (locationText ? locationText.split(",")[0].trim() : null);
   const locationAddress = locationText;
   const locationLat = typeof draft.locationLat === "number" ? draft.locationLat : null;
   const locationLng = typeof draft.locationLng === "number" ? draft.locationLng : null;
@@ -228,6 +231,8 @@ export async function POST(request: Request) {
   }
 
   const styleObj: Record<string, unknown> = {};
+  const look = lookKeyFrom(draft.look);
+  if (look) styleObj.look = look;
   const fontId = typeof draft.fontId === "string" ? draft.fontId : "";
   if (fontId && fontId !== "cormorant") styleObj.fontId = fontId;
   if (draft.showOrnaments === true) styleObj.ornaments = true;

@@ -7,7 +7,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 // Auf der Gaeste-Seite bildschirmfuellend, im Handy-Rahmen von /gestalten
 // auf den Rahmen begrenzt (reine CSS-Unterscheidung, siehe .cine-* in
 // globals.css).
-export type EnvelopeScene = { video: string; poster: string };
+// tone: Flaeche neben dem Hochkant-Video auf breiten Bildschirmen.
+export type EnvelopeScene = { video: string; poster: string; tone: string };
 
 // closed → playing → revealing (Licht blendet in die Karte ueber) → done
 type Phase = "closed" | "playing" | "revealing" | "done";
@@ -69,7 +70,7 @@ export function CinematicEnvelope({ scene, children }: { scene: EnvelopeScene; c
   return (
     <div ref={wrapRef} className={`cine-wrap is-${phase}`}>
       {phase !== "done" && (
-        <div className="cine-stage">
+        <div className="cine-stage" style={{ background: scene.tone }}>
           <button type="button" className="cine-media" onClick={open} aria-label="Umschlag öffnen">
             <video
               ref={videoRef}

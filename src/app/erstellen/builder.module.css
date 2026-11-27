@@ -1,0 +1,65 @@
+.page { min-height: 100vh; background: #faf8f4; color: #1a1410; }
+.header { padding: 16px 20px; border-bottom: 1px solid #e9e3d8; }
+.header a { color: inherit; font-size: 24px; font-weight: 600; text-decoration: none; }
+.form { display: flex; flex-direction: column; gap: 20px; max-width: 520px; margin: 0 auto; padding: 24px 20px 48px; }
+.form h1 { margin: 0; font-size: 32px; text-align: center; color: #6e1f33; }
+.form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #e3dacb;
+  border-radius: 22px;
+  background: #fff;
+}
+.form legend { padding: 0 6px; font-weight: 600; }
+.form fieldset > label:not(.photo) { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #6e6252; }
+.form fieldset > label > input:not([type="file"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #cfc4b2;
+  border-radius: 12px;
+  background: #fff;
+  color: #1a1410;
+  font-size: 16px;
+}
+.form fieldset p { margin: 0; font-size: 13px; color: #6e6252; }
+.looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.look { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.look input { position: absolute; opacity: 0; pointer-events: none; }
+.look img { width: 100%; aspect-ratio: 9 / 14; object-fit: cover; border-radius: 14px; border: 3px solid transparent; }
+.look input:checked + img { border-color: #6e1f33; box-shadow: 0 8px 18px rgba(60, 40, 20, 0.25); }
+.look input:focus-visible + img { outline: 3px solid #1f3a5f; outline-offset: 2px; }
+.photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  border: 2px dashed #cfc4b2;
+  border-radius: 16px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.photo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.photo:focus-within { outline: 3px solid #1f3a5f; }
+.photo img { width: 100%; max-height: 320px; object-fit: cover; }
+.error { margin: 0; color: #9b1c1c; font-size: 14px; }
+.primary, .secondary, .back { min-height: 52px; border-radius: 30px; font-size: 16px; cursor: pointer; }
+.primary { border: 0; background: #6e1f33; color: #fff; }
+.secondary { border: 1px solid #6e1f33; background: #fff; color: #6e1f33; }
+.back {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 120;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: #fff;
+  color: #1a1410;
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}

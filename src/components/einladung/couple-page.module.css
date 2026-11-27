@@ -4,7 +4,7 @@
   overflow-x: clip;
   color: #f7efe2;
   text-align: center;
-  background: #1c1012;
+  background: var(--look-veil, #1c1012);
 }
 /* Eigene fixierte Ebene statt background-attachment:fixed (laeuft auf iOS nicht). */
 .backdrop {

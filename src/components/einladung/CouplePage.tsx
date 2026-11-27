@@ -17,11 +17,11 @@ export type CouplePageData = {
   dateText: string;
   weekday: string;
   timeText: string;
-  venue: { name: string; address: string };
-  program: { time: string; title: string }[];
-  dresscode: { title: string; note: string; colors: string[] };
-  menu: { course: string; dish: string }[];
-  rsvpDeadline: string;
+  venue?: { name: string; address: string };
+  program?: { time: string; title: string }[];
+  dresscode?: { title: string; note: string; colors: string[] };
+  menu?: { course: string; dish: string }[];
+  rsvpDeadline?: string;
 };
 
 function Section({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
@@ -103,14 +103,17 @@ export function CountdownSection({ startsAt }: { startsAt: string }) {
   );
 }
 
-export function CouplePage({ data, demo = false }: { data: CouplePageData; demo?: boolean }) {
+// veil: Grundfarbe des Looks (Schleier ueber dem Foto).
+export function CouplePage({ data, demo = false, veil }: { data: CouplePageData; demo?: boolean; veil?: string }) {
   const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
   const [memoryHint, setMemoryHint] = useState(false);
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${data.venue.name}, ${data.venue.address}`)}`;
+  const mapsUrl = data.venue
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${data.venue.name}, ${data.venue.address}`)}`
+    : "";
 
   return (
-    <main className={`${styles.page} ${serif.className}`}>
-      <CoupleBackdrop photoUrl={data.photoUrl} />
+    <main className={`${styles.page} ${serif.className}`} style={{ ["--look-veil" as string]: veil }}>
+      <CoupleBackdrop photoUrl={data.photoUrl || undefined} />
 
       <CoupleHero
         intro={data.intro}
@@ -129,46 +132,56 @@ export function CouplePage({ data, demo = false }: { data: CouplePageData; demo?
         <Countdown startsAt={data.startsAt} />
       </Section>
 
-      <Section eyebrow="Wo feiern wir?" title={data.venue.name}>
-        <p className={styles.text}>{data.venue.address}</p>
-        <a className={styles.button} href={mapsUrl} target="_blank" rel="noreferrer">
-          Route öffnen
-        </a>
-      </Section>
+      {data.venue && (
+        <Section eyebrow="Wo feiern wir?" title={data.venue.name}>
+          <p className={styles.text}>{data.venue.address}</p>
+          <a className={styles.button} href={mapsUrl} target="_blank" rel="noreferrer">
+            Route öffnen
+          </a>
+        </Section>
+      )}
 
-      <Section eyebrow="Ablauf" title="Unser Tag">
-        <ol className={styles.timeline}>
-          {data.program.map((item) => (
-            <li key={item.time}>
-              <span className={styles.gold}>{item.time}</span>
-              <span>{item.title}</span>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      {data.program && (
+        <Section eyebrow="Ablauf" title="Unser Tag">
+          <ol className={styles.timeline}>
+            {data.program.map((item) => (
+              <li key={item.time}>
+                <span className={styles.gold}>{item.time}</span>
+                <span>{item.title}</span>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
 
-      <Section eyebrow="Dresscode" title={data.dresscode.title}>
-        <p className={styles.text}>{data.dresscode.note}</p>
-        <div className={styles.swatches} aria-label="Gewünschte Farben">
-          {data.dresscode.colors.map((color) => (
-            <span key={color} style={{ background: color }} />
-          ))}
-        </div>
-      </Section>
+      {data.dresscode && (
+        <Section eyebrow="Dresscode" title={data.dresscode.title}>
+          <p className={styles.text}>{data.dresscode.note}</p>
+          <div className={styles.swatches} aria-label="Gewünschte Farben">
+            {data.dresscode.colors.map((color) => (
+              <span key={color} style={{ background: color }} />
+            ))}
+          </div>
+        </Section>
+      )}
 
-      <Section eyebrow="Menü" title="Festmenü">
-        <dl className={styles.menu}>
-          {data.menu.map((item) => (
-            <div key={item.course}>
-              <dt className={styles.gold}>{item.course}</dt>
-              <dd>{item.dish}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+      {data.menu && (
+        <Section eyebrow="Menü" title="Festmenü">
+          <dl className={styles.menu}>
+            {data.menu.map((item) => (
+              <div key={item.course}>
+                <dt className={styles.gold}>{item.course}</dt>
+                <dd>{item.dish}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      )}
 
       <Section eyebrow="Rückmeldung" title="Seid ihr dabei?">
-        <p className={styles.text}>Bitte antwortet bis zum {data.rsvpDeadline}.</p>
+        <p className={styles.text}>
+          {data.rsvpDeadline ? `Bitte antwortet bis zum ${data.rsvpDeadline}.` : "Wir freuen uns auf eure Antwort."}
+        </p>
         <div className={styles.pair}>
           <button type="button" className={styles.tile} aria-pressed={answer === "yes"} onClick={() => setAnswer("yes")}>
             Ja, gerne!

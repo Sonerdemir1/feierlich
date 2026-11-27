@@ -6,6 +6,11 @@ export type LookKey = "bordeaux" | "creme" | "nachtblau";
 
 export type Look = {
   name: string;
+  hint: string;
+  // Bestehende Vorlage, an der ein neues Event technisch haengt.
+  templateName: string;
+  // Bild des geschlossenen Umschlags fuer die Auswahl.
+  cover: string;
   colors: { primary: string; accent: string; background: string };
   envelope: { primary: string; accent: string; background: string };
 };
@@ -13,16 +18,25 @@ export type Look = {
 export const LOOKS: Record<LookKey, Look> = {
   bordeaux: {
     name: "Bordeaux",
+    hint: "Für Kına und Düğün",
+    templateName: "Bordo Çerçeve",
+    cover: "/assets/envelope-videos/bordeaux-rose.jpg",
     colors: { primary: "#F7EFE2", accent: "#E2BD74", background: "#1C1012" },
     envelope: { primary: "#6B1420", accent: "#C9A227", background: "#6B1420" },
   },
   creme: {
     name: "Creme-Gold",
+    hint: "Hell und klassisch",
+    templateName: "Fildişi Saray",
+    cover: "/assets/envelope-videos/creme-rose.jpg",
     colors: { primary: "#F9F3E7", accent: "#E5C884", background: "#2A2318" },
     envelope: { primary: "#F4ECDC", accent: "#C9A227", background: "#F4ECDC" },
   },
   nachtblau: {
     name: "Nachtblau",
+    hint: "Edel und festlich",
+    templateName: "Lacivert Nakış",
+    cover: "/assets/envelope-videos/nachtblau-rose.jpg",
     colors: { primary: "#EFF1F8", accent: "#D9BE7C", background: "#0E1526" },
     envelope: { primary: "#16213E", accent: "#C9A227", background: "#16213E" },
   },

@@ -11,6 +11,17 @@ const ENVELOPE_SCENES: Record<string, EnvelopeScene> = {
   "/assets/envelope-materials/bordeaux-gold-real.jpg": {
     video: "/assets/envelope-videos/bordeaux-rose.mp4",
     poster: "/assets/envelope-videos/bordeaux-rose.jpg",
+    tone: "#2e0f14",
+  },
+  "/assets/envelope-materials/ivory-gold.jpg": {
+    video: "/assets/envelope-videos/creme-rose.mp4",
+    poster: "/assets/envelope-videos/creme-rose.jpg",
+    tone: "#6f624c",
+  },
+  "/assets/envelope-materials/navy-gold.jpg": {
+    video: "/assets/envelope-videos/nachtblau-rose.mp4",
+    poster: "/assets/envelope-videos/nachtblau-rose.jpg",
+    tone: "#070d1d",
   },
 };
 
