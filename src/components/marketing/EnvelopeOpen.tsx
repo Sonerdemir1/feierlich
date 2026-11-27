@@ -2,6 +2,37 @@
 
 import { useState, type ReactNode } from "react";
 import { envelopeMaterialFor } from "@/components/marketing/TemplateGallery";
+import { CinematicEnvelope, type EnvelopeScene } from "@/components/marketing/CinematicEnvelope";
+
+// Material-Familien, fuer die es schon ein Oeffnungs-Video gibt. Alle
+// anderen behalten die CSS-Animation unten. Neuer Look = Video + Startbild
+// nach public/assets/envelope-videos/ legen und hier eintragen.
+const ENVELOPE_SCENES: Record<string, EnvelopeScene> = {
+  "/assets/envelope-materials/bordeaux-gold-real.jpg": {
+    video: "/assets/envelope-videos/bordeaux-rose.mp4",
+    poster: "/assets/envelope-videos/bordeaux-rose.jpg",
+  },
+};
+
+type EnvelopeOpenProps = {
+  background: string;
+  accent: string;
+  primary: string;
+  // Optional — steuert "Verspielt"/"Business Modern" gezielt auf ihre
+  // eigenen Materialien statt auf die Farb-Heuristik (siehe
+  // envelopeMaterialFor() in TemplateGallery.tsx). Faellt auf die reine
+  // Farb-Heuristik zurueck, wenn eine Aufrufstelle sie (noch) nicht hat.
+  category?: string;
+  children: ReactNode;
+};
+
+// Gemeinsamer Einstieg fuer /gestalten und die Gaeste-Seite: gibt es zum
+// Material ein Video, laeuft die Video-Oeffnung, sonst die CSS-Animation.
+export function EnvelopeOpen(props: EnvelopeOpenProps) {
+  const material = envelopeMaterialFor(props, props.category);
+  const scene = ENVELOPE_SCENES[material.photo];
+  return scene ? <CinematicEnvelope scene={scene}>{props.children}</CinematicEnvelope> : <CssEnvelope {...props} />;
+}
 
 // Generische, CSS-animierte Umschlag-Oeffnung fuer alle Vorlagen ohne eigene
 // Bildsequenz (siehe EnvelopeReveal.tsx fuer die 15 Duegduen-Blanko-Vorlagen
@@ -31,23 +62,13 @@ import { envelopeMaterialFor } from "@/components/marketing/TemplateGallery";
 // Technik jetzt auch hier, statt der Tuerfluegel: Siegel poppt zuerst weg,
 // kurz danach klappt die Lasche per rotateX nach hinten auf — fuehlt sich
 // wie eine echte Umschlagklappe an statt wie eine Schiebetuer.
-export function EnvelopeOpen({
+function CssEnvelope({
   background,
   accent,
   primary,
   category,
   children,
-}: {
-  background: string;
-  accent: string;
-  primary: string;
-  // Optional — steuert "Verspielt"/"Business Modern" gezielt auf ihre
-  // eigenen Materialien statt auf die Farb-Heuristik (siehe
-  // envelopeMaterialFor() in TemplateGallery.tsx). Faellt auf die reine
-  // Farb-Heuristik zurueck, wenn eine Aufrufstelle sie (noch) nicht hat.
-  category?: string;
-  children: ReactNode;
-}) {
+}: EnvelopeOpenProps) {
   const [phase, setPhase] = useState<"closed" | "opening" | "open">("closed");
 
   // Redesign Nr. 4 (Nutzer-Feedback, woertlich: "da sind ueberall auf den
