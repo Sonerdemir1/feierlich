@@ -42,6 +42,9 @@ import { AI_CONSENT_GENERAL_TEXT } from "@/lib/ai-consent";
 import { eventHasFeature } from "@/lib/event-features";
 import { activeSectionOrder, sectionOrderIndex as sectionOrderIndexFn } from "@/lib/section-order";
 import { ReorderableSection } from "@/components/public/ReorderableSection";
+import { LOOKS, lookKeyFrom } from "@/lib/looks";
+import { CoupleBackdrop, CoupleHero, CountdownSection } from "@/components/einladung/CouplePage";
+import { script as lookScript, serif as lookSerif } from "@/components/einladung/fonts";
 
 type TemplateColors = { primary: string; accent: string; background: string };
 type TemplateFonts = { display: string; body: string };
@@ -123,7 +126,9 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   // greift die isOwner-Pruefung.
   const editMode = isOwner && sp.dashboardPreview === "1";
 
-  if (!isOwner) {
+  // Nur live zaehlen: die lokale Entwicklung haengt an derselben Datenbank
+  // und wuerde sonst die echten Aufrufzahlen verfaelschen.
+  if (!isOwner && process.env.NODE_ENV === "production") {
     await prisma.event.update({ where: { id: event.id }, data: { viewCount: { increment: 1 } } });
     await recordEventView(event.id);
   }
@@ -136,7 +141,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   const linkedGuest = guestToken
     ? await prisma.guest.findFirst({ where: { inviteToken: guestToken, eventId: event.id }, include: { checkIn: true } })
     : null;
-  if (linkedGuest && !isOwner) {
+  if (linkedGuest && !isOwner && process.env.NODE_ENV === "production") {
     await prisma.guest.update({
       where: { id: linkedGuest.id },
       data: {
@@ -193,7 +198,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
 
   const templateColors: TemplateColors = JSON.parse(event.template.colors);
   const templateFonts: TemplateFonts = JSON.parse(event.template.fonts);
-  const colors: TemplateColors = event.colorOverride ? { ...templateColors, ...JSON.parse(event.colorOverride) } : templateColors;
+  const ownColors: TemplateColors = event.colorOverride ? { ...templateColors, ...JSON.parse(event.colorOverride) } : templateColors;
   const style: {
     fontId?: string;
     ornaments?: boolean;
@@ -207,7 +212,13 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
     showFloral?: boolean;
     showPhotoBackground?: boolean;
     sectionOrder?: string[];
+    look?: string;
   } = event.styleJson ? JSON.parse(event.styleJson) : {};
+  // Neues Design der eigenen Paar-Seite (siehe lib/looks.ts). ?look=... ist
+  // nur eine lokale Vorschau, live zaehlt allein das gespeicherte styleJson.
+  const lookKey = lookKeyFrom(process.env.NODE_ENV !== "production" ? (sp.look ?? style.look) : style.look);
+  const look = lookKey ? LOOKS[lookKey] : null;
+  const colors: TemplateColors = look ? look.colors : ownColors;
   // Beschreibung sitzt ausserhalb der Karte (eigener Abschnitt darunter,
   // siehe unten) — bleibt serverseitig berechnet. Titel/Untertitel/Datum/
   // Anlass-Label/Familiennamen werden dagegen jetzt in HeroCard.tsx live
@@ -265,7 +276,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   const templateFontFallback: "var(--font-body)" | "var(--font-display)" =
     templateFonts.display === templateFonts.body ? "var(--font-body)" : "var(--font-display)";
   const chosenFont = fontOptionById(style.fontId);
-  const headingFont = chosenFont?.cssVar ?? templateFontFallback;
+  const headingFont = look ? lookScript.style.fontFamily : (chosenFont?.cssVar ?? templateFontFallback);
   const initialDesignState: LiveDesignState = {
     colors,
     fontId: style.fontId,
@@ -497,12 +508,34 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
       photoUrl={event.coverImage?.url ?? photoBackground?.src ?? undefined}
     />
   );
+  // Kalendertag aus eventDate plus Uhrzeit in deutscher Zeit (Sommer-/
+  // Winterzeit ueber den Versatz am Veranstaltungstag).
+  const eventDay = event.eventDate.toISOString().slice(0, 10);
+  const berlinOffset =
+    new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", timeZoneName: "longOffset" })
+      .formatToParts(event.eventDate)
+      .find((part) => part.type === "timeZoneName")
+      ?.value.replace("GMT", "") || "+01:00";
+  const startsAt = `${eventDay}T${/^\d{2}:\d{2}$/.test(event.eventTime ?? "") ? event.eventTime : "00:00"}:00${berlinOffset}`;
+  const lookHero = (
+    <CoupleHero
+      intro={eventLabelText}
+      title={event.title}
+      dateText={new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(event.eventDate)}
+      detail={[
+        new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" }).format(event.eventDate),
+        event.eventTime ? `${event.eventTime} Uhr` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+    />
+  );
   // Steuert, ob der bisherige separate Titelbild-Banner (order:3 weiter
   // unten) ausgeblendet bleibt, weil EventHero das Foto bereits selbst als
   // Hero-Hintergrund zeigt — nur fuer Vorlagen OHNE Kartengrafik relevant,
   // bei cardImageUrl bleibt das bisherige Verhalten (useCardPhoto-Flag)
   // unveraendert bestehen.
-  const heroShowsOwnPhoto = !cardImageUrl && Boolean(event.coverImage);
+  const heroShowsOwnPhoto = Boolean(event.coverImage) && (Boolean(look) || !cardImageUrl);
 
   // Ganzseitiger Hintergrund, der das gewaehlte Kartendesign aufgreift —
   // vorher stand die eigentliche Kartengrafik als kleine Box in einer
@@ -598,16 +631,16 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
 
   return (
     <main
-      className="iv-page"
+      className={look ? `iv-page look-page ${lookSerif.className}` : "iv-page"}
       style={{
         minHeight: "100vh",
         color: colors.primary,
-        fontFamily: "var(--font-body)",
+        fontFamily: look ? lookSerif.style.fontFamily : "var(--font-body)",
         backgroundColor: colors.background,
-        backgroundImage: pageBackground,
-        backgroundSize: cardImageUrl ? "cover" : undefined,
-        backgroundPosition: cardImageUrl ? "center" : undefined,
-        backgroundAttachment: cardImageUrl ? "fixed" : undefined,
+        backgroundImage: look ? undefined : pageBackground,
+        backgroundSize: !look && cardImageUrl ? "cover" : undefined,
+        backgroundPosition: !look && cardImageUrl ? "center" : undefined,
+        backgroundAttachment: !look && cardImageUrl ? "fixed" : undefined,
         // display:flex + order pro Abschnitt (statt die JSX-Reihenfolge
         // selbst zu aendern) traegt die Abschnitts-Reihenfolge aus dem
         // Gestalten-Entwurf, siehe sectionOrderIndex() oben — deutlich
@@ -621,6 +654,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
         // den beiden hier neuen) horizontales Scrollen auf schmalen Screens.
         // Betrifft die ganze Seite, nicht nur diese Aenderung — siehe Bericht.
         overflowX: "hidden",
+        ["--look-veil" as string]: look?.colors.background,
       }}
     >
       {isOwner && event.status !== "PUBLISHED" && (
@@ -629,17 +663,23 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
         </div>
       )}
 
+      {look && <CoupleBackdrop photoUrl={event.coverImage?.url} />}
+
       <section
         style={
-          cardImageUrl
+          cardImageUrl && !look
             ? { order: 1, padding: "72px 28px 48px", textAlign: "center", maxWidth: 560, margin: "0 auto" }
             : { order: 1 }
         }
       >
         {isModuleOn("video-invitation") && event.envelopeVideo ? (
           <VideoEnvelope videoUrl={event.envelopeVideo.url} primary={colors.primary}>
-            {heroInner}
+            {look ? lookHero : heroInner}
           </VideoEnvelope>
+        ) : look ? (
+          <EnvelopeOpen background={look.envelope.background} accent={look.envelope.accent} primary={look.envelope.primary}>
+            {lookHero}
+          </EnvelopeOpen>
         ) : envelopeImages ? (
           heroInner
         ) : (
@@ -648,6 +688,12 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           </EnvelopeOpen>
         )}
       </section>
+
+      {look && isModuleOn("countdown") && !isPastEvent && (
+        <CameraSection style={{ order: 2 }}>
+          <CountdownSection startsAt={startsAt} />
+        </CameraSection>
+      )}
 
       {(editMode || event.coupleLeftName || event.coupleLeftBio || event.coupleRightName || event.coupleRightBio) && (
         <CameraSection style={{ order: 2 }}>
@@ -770,7 +816,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           EventHero denselben description-Text bereits als "Der große
           Tag"-Introtext — diese eigenstaendige Sektion bliebe sonst eine
           reine Dopplung desselben Textes. */}
-      {!countdownOnAndNoCard && (
+      {(look || !countdownOnAndNoCard) && (
         <CameraSection style={{ order: 4 }}>
         {editMode ? (
           <section style={{ maxWidth: 560, margin: "0 auto", padding: "56px 28px", textAlign: "center" }}>
