@@ -1,3 +1,4 @@
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { Fragment } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -28,18 +29,6 @@ function Cross() {
   );
 }
 
-function Logo() {
-  return (
-    <Link href="/" className="logo">
-      <svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="var(--terracotta)" strokeWidth="1.4">
-        <rect x="1" y="1" width="26" height="20" rx="1.5" />
-        <path d="M1.5 2l12 9.5 12-9.5" />
-      </svg>
-      <span>einladi</span>
-    </Link>
-  );
-}
-
 export const metadata: Metadata = {
   title: "Paketvergleich – einladi",
   description: "Alle vier Pakete von einladi im direkten Funktionsvergleich.",
@@ -63,14 +52,10 @@ export default async function PackageComparisonPage() {
   })).filter((g) => g.items.length > 0);
 
   return (
-    <main style={{ background: "var(--ivory)", minHeight: "100vh", padding: "40px 24px 100px" }}>
+    <>
+    <SiteHeader back={{ href: "/#preise", label: "Zurück zu den Preisen" }} />
+    <main style={{ background: "var(--ivory)", minHeight: "70vh", padding: "24px 24px 80px" }}>
       <div style={{ maxWidth: 980, margin: "0 auto" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 40 }}>
-          <Logo />
-          <Link href="/#preise" className="studio-back">
-            ← Alle Pakete
-          </Link>
-        </div>
 
         <div className="eyebrow">Paketvergleich</div>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 36, color: "var(--ink)", marginBottom: 10 }}>
@@ -233,5 +218,7 @@ export default async function PackageComparisonPage() {
         <p style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 20 }}>Alle Preise einmalig, keine Abo-Kosten.</p>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

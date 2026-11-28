@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { EnvelopeOpen } from "@/components/marketing/EnvelopeOpen";
 import { CouplePage } from "@/components/einladung/CouplePage";
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { LOOKS, type LookKey } from "@/lib/looks";
 import styles from "./builder.module.css";
 
@@ -26,7 +26,20 @@ async function shrinkPhoto(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
-export function Builder({ initialLook, templateIds, loggedIn }: { initialLook: LookKey; templateIds: Record<LookKey, string>; loggedIn: boolean }) {
+export function Builder({
+  initialLook,
+  photosOnly,
+  paket,
+  templateIds,
+  loggedIn,
+}: {
+  initialLook: LookKey;
+  // Weg "nur Fotos sammeln": kurzes Formular, Foto freiwillig.
+  photosOnly: boolean;
+  paket?: string;
+  templateIds: Record<LookKey, string>;
+  loggedIn: boolean;
+}) {
   const router = useRouter();
   const [look, setLook] = useState<LookKey>(initialLook);
   const [form, setForm] = useState({ nameOne: "", nameTwo: "", date: "", time: "", venue: "", address: "" });
@@ -50,11 +63,21 @@ export function Builder({ initialLook, templateIds, loggedIn }: { initialLook: L
     }
   }
 
+  const photoMissing = !photosOnly && !photo;
+
+  function askForPhoto() {
+    setError("Bitte ladet zuerst euer Foto hoch. Es ist der Hintergrund eurer Seite.");
+    document.getElementById("foto")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   function save(e: FormEvent) {
     e.preventDefault();
+    if (photoMissing) return askForPhoto();
     const templateId = templateIds[look];
     const draft = {
       look,
+      goal: photosOnly ? "fotos" : undefined,
+      paket,
       text: `${form.nameOne.trim()} & ${form.nameTwo.trim()}`,
       eventDate: form.date,
       eventTime: form.time,
@@ -110,38 +133,50 @@ export function Builder({ initialLook, templateIds, loggedIn }: { initialLook: L
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <Link href="/">einladi</Link>
-      </header>
+      <SiteHeader back={{ href: "/", label: "Zur Startseite" }} />
       <form className={styles.form} onSubmit={save}>
-        <h1>Eure Einladung</h1>
+        <h1>{photosOnly ? "Fotos sammeln" : "Eure Einladung"}</h1>
+        <p className={styles.intro}>
+          {photosOnly
+            ? "Sagt uns, wer feiert und wann. Danach bekommt ihr euren QR-Code, mit dem Gäste Fotos und Videos hochladen."
+            : "Drei kurze Schritte. Die Vorschau ist kostenlos, bezahlt wird erst vor dem Veröffentlichen."}
+        </p>
 
-        <fieldset>
-          <legend>1. Look wählen</legend>
-          <div className={styles.looks}>
-            {(Object.keys(LOOKS) as LookKey[]).map((key) => (
-              <label key={key} className={styles.look}>
-                <input type="radio" name="look" checked={look === key} onChange={() => setLook(key)} />
-                {/* eslint-disable-next-line @next/next/no-img-element -- statisches Umschlagbild */}
-                <img src={LOOKS[key].cover} alt="" />
-                <span>{LOOKS[key].name}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {!photosOnly && (
+          <>
+            <fieldset>
+              <legend>1. Look wählen</legend>
+              <div className={styles.looks}>
+                {(Object.keys(LOOKS) as LookKey[]).map((key) => (
+                  <label key={key} className={styles.look}>
+                    <input type="radio" name="look" checked={look === key} onChange={() => setLook(key)} />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- statisches Umschlagbild */}
+                    <img src={LOOKS[key].cover} alt="" />
+                    <span>{LOOKS[key].name}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        )}
 
-        <fieldset>
-          <legend>2. Euer Foto</legend>
+        <fieldset id="foto">
+          <legend>{photosOnly ? "Euer Foto (freiwillig)" : "2. Euer Foto"}</legend>
           <label className={styles.photo}>
             <input type="file" accept="image/*" onChange={pickPhoto} />
             {/* eslint-disable-next-line @next/next/no-img-element -- lokale Vorschau */}
-            {photo ? <img src={photo} alt="Euer Foto" /> : <span>Foto auswählen</span>}
+            {photo ? <img src={photo} alt="Euer Foto" /> : <span>＋ Foto auswählen</span>}
           </label>
-          <p>Am schönsten wirkt ein Foto im Hochformat. Ihr könnt es auch später hinzufügen.</p>
+          <p>
+            {photo
+              ? "Zum Ändern einfach auf das Foto tippen."
+              : "Das Foto wird der Hintergrund eurer Seite. Am schönsten wirkt ein Hochformat."}
+          </p>
+          {error && photoMissing && <p role="alert" className={styles.error}>{error}</p>}
         </fieldset>
 
         <fieldset>
-          <legend>3. Eure Daten</legend>
+          <legend>{photosOnly ? "Eure Daten" : "3. Eure Daten"}</legend>
           <label>Erster Name<input required maxLength={40} {...field("nameOne")} /></label>
           <label>Zweiter Name<input required maxLength={40} {...field("nameTwo")} /></label>
           <label>Datum<input type="date" required {...field("date")} /></label>
@@ -150,14 +185,30 @@ export function Builder({ initialLook, templateIds, loggedIn }: { initialLook: L
           <label>Adresse<input maxLength={160} {...field("address")} /></label>
         </fieldset>
 
-        {error && <p role="alert" className={styles.error}>{error}</p>}
-        <button type="button" className={styles.secondary} onClick={() => { setPreview(true); window.scrollTo(0, 0); }}>
-          Vorschau ansehen
-        </button>
+        {error && !photoMissing && <p role="alert" className={styles.error}>{error}</p>}
+        {!photosOnly && (
+          <button
+            type="button"
+            className={styles.secondary}
+            onClick={() => {
+              if (photoMissing) return askForPhoto();
+              setPreview(true);
+              window.scrollTo(0, 0);
+            }}
+          >
+            Vorschau ansehen
+          </button>
+        )}
         <button type="submit" className={styles.primary}>
-          {loggedIn ? "Einladung speichern" : "Speichern und Konto erstellen"}
+          {loggedIn ? "Speichern und weiter" : "Speichern und Konto erstellen"}
         </button>
+        <p className={styles.intro}>
+          {loggedIn
+            ? "Danach landet ihr in eurem Bereich."
+            : "Ihr bekommt einen Anmelde-Link per E-Mail. Öffnet ihn auf demselben Gerät, dann ist alles übernommen."}
+        </p>
       </form>
+      <SiteFooter />
     </main>
   );
 }

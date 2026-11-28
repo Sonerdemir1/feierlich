@@ -87,7 +87,7 @@ export function FilmStory({ copy }: { copy: FilmCopy }) {
           {copy.title} <em>{copy.accent}</em>
         </h1>
         <p>{copy.sub}</p>
-        <Link href="/erstellen">{copy.cta}</Link>
+        <Link href="/erstellen?ziel=fotos">{copy.cta}</Link>
       </section>
     );
   }
@@ -125,7 +125,7 @@ export function FilmStory({ copy }: { copy: FilmCopy }) {
             <em>{copy.secondAccent}</em>
           </h2>
           <p>{copy.sub}</p>
-          <Link href="/erstellen">{copy.cta} →</Link>
+          <Link href="/erstellen?ziel=fotos">{copy.cta} →</Link>
         </motion.div>
       </div>
     </section>

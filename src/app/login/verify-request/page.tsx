@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { emailSendingConfigured } from "@/lib/email";
 
 export default function VerifyRequestPage() {
@@ -18,7 +19,12 @@ export default function VerifyRequestPage() {
           Check deine E-Mails
         </h1>
         <p style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.6 }}>
-          Wir haben dir einen Anmelde-Link geschickt.
+          Wir haben dir einen Anmelde-Link geschickt. Öffne ihn auf diesem Gerät. Nichts angekommen? Sieh auch im
+          Spam-Ordner nach.
+        </p>
+        <p style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 12, fontSize: 14 }}>
+          <Link href="/login" style={{ color: "var(--terracotta)" }}>Neuen Link anfordern</Link>
+          <Link href="/" style={{ color: "var(--terracotta)" }}>← Zurück zur Startseite</Link>
         </p>
         {!emailSendingConfigured && (
           <p style={{ fontSize: 12, color: "var(--ink-faint)", lineHeight: 1.6, marginTop: 16 }}>

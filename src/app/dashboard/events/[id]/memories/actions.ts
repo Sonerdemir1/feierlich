@@ -8,7 +8,7 @@ import { analyzePhotos, PHOTO_CURATION_BATCH_LIMIT } from "@/lib/ai-photo-curati
 import { analyzeGuestbookMessages, GUESTBOOK_CURATION_BATCH_LIMIT } from "@/lib/ai-guestbook-curation";
 import { generateThankYouMessage } from "@/lib/ai-text";
 import { AiBudgetExceededError } from "@/lib/ai-budget-constants";
-import { eventHasFeature } from "@/lib/event-features";
+import { ADDONS_FOR_FEATURES, eventHasFeature } from "@/lib/event-features";
 
 // Wie viele der besten Gaeste-Fotos die Dankeskarte automatisch vorschlaegt.
 const THANK_YOU_PHOTO_COUNT = 6;
@@ -16,7 +16,7 @@ const THANK_YOU_PHOTO_COUNT = 6;
 async function requireOwnedEvent(eventId: string) {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  const event = await prisma.event.findUnique({ where: { id: eventId }, include: { order: { include: { package: true } } } });
+  const event = await prisma.event.findUnique({ where: { id: eventId }, include: { order: { include: { package: true } }, addOns: ADDONS_FOR_FEATURES } });
   if (!event || event.ownerId !== session.user.id) {
     throw new Error("Event nicht gefunden oder kein Zugriff.");
   }

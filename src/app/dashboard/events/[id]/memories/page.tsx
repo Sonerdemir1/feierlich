@@ -8,7 +8,7 @@ import { aiGuestbookCurationConfigured } from "@/lib/ai-guestbook-curation";
 import { aiTextConfigured } from "@/lib/ai-text";
 import { AI_BUDGET_EXCEEDED_MESSAGE } from "@/lib/ai-budget-constants";
 import { CATEGORY_LABEL_DE } from "@/lib/ai-moderation";
-import { eventHasFeature } from "@/lib/event-features";
+import { ADDONS_FOR_FEATURES, eventHasFeature } from "@/lib/event-features";
 
 function LockedSection({ title, description, eventId }: { title: string; description: string; eventId: string }) {
   return (
@@ -69,7 +69,7 @@ export default async function MemoriesPage({ params, searchParams }: PageProps<"
   const { id } = await params;
   const sp = await searchParams;
   const session = await auth();
-  const event = await prisma.event.findUnique({ where: { id }, include: { order: { include: { package: true } } } });
+  const event = await prisma.event.findUnique({ where: { id }, include: { order: { include: { package: true } }, addOns: ADDONS_FOR_FEATURES } });
   if (!event || event.ownerId !== session!.user.id) notFound();
 
   const hasGallery = eventHasFeature(event, "gallery");

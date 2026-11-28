@@ -16,7 +16,7 @@ import { AiBudgetExceededError } from "@/lib/ai-budget-constants";
 import { stripe, CHECKOUT_PAYMENT_METHOD_TYPES } from "@/lib/stripe";
 import { markEventAddOnPaid } from "@/lib/checkout-fulfillment";
 import { buildDesignUpdate } from "@/lib/design-style";
-import { eventHasFeature } from "@/lib/event-features";
+import { ADDONS_FOR_FEATURES, eventHasFeature, hasPaidPhotoAddOn } from "@/lib/event-features";
 import { lookKeyFrom, lookOnlyStyleJson } from "@/lib/looks";
 
 const REFERRAL_COOKIE = "ref_partner";
@@ -601,7 +601,8 @@ export async function publishEvent(eventId: string) {
   // Konto) sind ausgenommen, um frei durchtesten zu koennen.
   if (session.user.role !== "ADMIN") {
     const order = await prisma.order.findUnique({ where: { eventId } });
-    if (!order || order.status !== "PAID") {
+    const addOns = await prisma.eventAddOn.findMany({ where: { eventId }, ...ADDONS_FOR_FEATURES });
+    if ((!order || order.status !== "PAID") && !hasPaidPhotoAddOn({ addOns })) {
       redirect(`/dashboard/events/${eventId}?error=payment-required`);
     }
   }

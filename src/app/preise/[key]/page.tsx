@@ -1,4 +1,6 @@
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import Link from "next/link";
+import { FlipIn } from "@/components/site/GalleryStage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -15,18 +17,6 @@ function Check() {
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
       <polyline points="20 6 9 17 4 12" />
     </svg>
-  );
-}
-
-function Logo() {
-  return (
-    <Link href="/" className="logo">
-      <svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="var(--terracotta)" strokeWidth="1.4">
-        <rect x="1" y="1" width="26" height="20" rx="1.5" />
-        <path d="M1.5 2l12 9.5 12-9.5" />
-      </svg>
-      <span>einladi</span>
-    </Link>
   );
 }
 
@@ -65,14 +55,10 @@ export default async function PackageDetailPage({ params }: PageProps<"/preise/[
   const others = allPackages.filter((p) => p.id !== pkg.id);
 
   return (
-    <main style={{ background: "var(--ivory)", minHeight: "100vh", padding: "40px 24px 100px" }}>
+    <>
+    <SiteHeader back={{ href: "/#preise", label: "Zurück zu den Preisen" }} />
+    <main style={{ background: "var(--ivory)", minHeight: "70vh", padding: "24px 24px 80px" }}>
       <div style={{ maxWidth: 760, margin: "0 auto" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 40 }}>
-          <Logo />
-          <Link href="/#preise" className="studio-back">
-            ← Alle Pakete
-          </Link>
-        </div>
 
         <div className="eyebrow">{idx === allPackages.length - 1 ? "Größtes Paket" : `Paket ${idx + 1} von ${allPackages.length}`}</div>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 40, color: "var(--ink)", marginBottom: 10 }}>
@@ -89,13 +75,18 @@ export default async function PackageDetailPage({ params }: PageProps<"/preise/[
           </span>
           <span style={{ fontSize: 13, color: "var(--ink-faint)" }}>einmalig</span>
         </div>
-        <Link href="/dashboard" className="btn btn-primary" style={{ marginBottom: 48 }}>
+        <Link href={`/erstellen?paket=${packageSlug(pkg.key)}`} className="btn btn-primary" style={{ marginBottom: 12 }}>
           Jetzt mit {pkg.name} starten
         </Link>
+        <p style={{ fontSize: 13, color: "var(--ink-soft)", marginBottom: 40 }}>
+          Erstellen und Vorschau sind kostenlos. Bezahlt wird erst vor dem Veröffentlichen. ·{" "}
+          <Link href="/preise/vergleich" style={{ color: "var(--terracotta)" }}>Alle Pakete vergleichen</Link>
+        </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-          {groups.map((group) => (
-            <div key={group.category}>
+          {groups.map((group, groupIndex) => (
+            <FlipIn key={group.category} index={groupIndex}>
+            <div className="card" style={{ padding: "20px 22px" }}>
               <h2
                 style={{
                   fontSize: 12,
@@ -126,6 +117,7 @@ export default async function PackageDetailPage({ params }: PageProps<"/preise/[
                 ))}
               </div>
             </div>
+            </FlipIn>
           ))}
         </div>
 
@@ -149,5 +141,7 @@ export default async function PackageDetailPage({ params }: PageProps<"/preise/[
         </div>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

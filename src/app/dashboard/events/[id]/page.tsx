@@ -38,7 +38,7 @@ import { aiTextConfigured, AI_TEXT_ATTEMPT_QUOTA } from "@/lib/ai-text";
 import { aiAudioTtsConfigured } from "@/lib/ai-audio-tts";
 import { AI_BUDGET_EXCEEDED_MESSAGE } from "@/lib/ai-budget-constants";
 import { weddingPortraitConfigured } from "@/lib/ai-wedding-portrait";
-import { eventHasFeature } from "@/lib/event-features";
+import { eventHasFeature, hasPaidPhotoAddOn, PHOTO_ADDON_KEY } from "@/lib/event-features";
 import { FileField } from "@/components/public/FileField";
 import { TemplatePreview } from "@/components/marketing/TemplatePreview";
 import type { StyleElements } from "@/lib/text-style";
@@ -189,10 +189,15 @@ export default async function EventDetailPage({
     keys.forEach((k) => addOnByModuleKey.set(k, addOn));
   }
   const pendingMemories = pendingGallery + pendingGuestbook;
-  const canPublish = session!.user.role === "ADMIN" || event.order?.status === "PAID";
+  const photoPaid = hasPaidPhotoAddOn({
+    addOns: eventAddOns.map((row) => ({ status: row.status, addOn: { key: allAddOns.find((a) => a.id === row.addOnId)?.key ?? "" } })),
+  });
+  const photoAddOn = allAddOns.find((a) => a.key === PHOTO_ADDON_KEY);
+  const hasPhotos = photoPaid || eventHasFeature(event, "gallery");
+  const canPublish = session!.user.role === "ADMIN" || event.order?.status === "PAID" || photoPaid;
   const hasPhotobook = eventHasFeature(event, "photobook");
   const hasSeating = eventHasFeature(event, "seating");
-  const hasGuestbookOrGallery = eventHasFeature(event, "guestbook") || eventHasFeature(event, "gallery");
+  const hasGuestbookOrGallery = photoPaid || eventHasFeature(event, "guestbook") || eventHasFeature(event, "gallery");
   const hasAudioInvitationAiAccess = eventHasFeature(event, "audio-invitation");
   const templateColors: { primary: string; accent: string; background: string } = JSON.parse(event.template.colors);
   const activeColors = event.colorOverride ? { ...templateColors, ...JSON.parse(event.colorOverride) } : templateColors;
@@ -394,6 +399,9 @@ export default async function EventDetailPage({
 
   return (
     <div>
+      <Link href="/dashboard" style={{ display: "inline-block", padding: "8px 0", fontSize: 13, color: "var(--terracotta)" }}>
+        ← Meine Events
+      </Link>
       <div style={{ fontSize: 12, color: "var(--terracotta-dark)", marginBottom: 8 }}>
         {event.eventType.name} · {look ? `Look ${LOOKS[look].name}` : event.template.name}
       </div>
@@ -404,6 +412,39 @@ export default async function EventDetailPage({
         {new Intl.DateTimeFormat("de-DE", { dateStyle: "long" }).format(event.eventDate)} · Status:{" "}
         {statusLabel[event.status] ?? event.status}
       </p>
+
+      {/* Fotos sammeln — das Hauptangebot, deshalb ganz oben. */}
+      <div className="card" style={{ padding: "20px 22px", marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
+        <div style={{ flex: "1 1 260px" }}>
+          <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ink)", marginBottom: 4 }}>Fotos &amp; Videos sammeln</div>
+          <div style={{ fontSize: 13, color: "var(--ink-soft)", lineHeight: 1.6 }}>
+            {!hasPhotos
+              ? "Gäste laden Fotos und Videos hoch und schreiben ins Gästebuch. Einmal freischalten, kein Abo."
+              : event.status === "PUBLISHED"
+                ? "Aktiv. Druckt den QR-Code und stellt ihn auf die Tische."
+                : "Freigeschaltet. Jetzt veröffentlichen, damit eure Gäste hochladen können."}
+          </div>
+        </div>
+        {!hasPhotos ? (
+          photoAddOn && (
+            <form action={startAddOnCheckout.bind(null, event.id)}>
+              <input type="hidden" name="addOnKey" value={photoAddOn.key} />
+              <button type="submit" className="btn btn-primary">
+                Für {new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(photoAddOn.priceCents / 100)} freischalten
+              </button>
+            </form>
+          )
+        ) : event.status !== "PUBLISHED" ? (
+          <form action={publishEvent.bind(null, event.id)}>
+            <button type="submit" className="btn btn-primary">Jetzt veröffentlichen</button>
+          </form>
+        ) : (
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <a className="btn btn-primary" href={`/dashboard/events/${event.id}/qr/EVENT_PAGE?format=png&download=1`}>QR-Code laden</a>
+            <Link className="btn btn-ghost" href={`/dashboard/events/${event.id}/memories`}>Fotos ansehen</Link>
+          </div>
+        )}
+      </div>
 
       {/* Design & Vorschau — bewusst ganz oben, direkt sichtbar ohne
           Scrollen (frueheres Nutzer-Feedback: "rechts ist komplett frei,
@@ -1070,7 +1111,7 @@ export default async function EventDetailPage({
               ? "Dieses Event ist veröffentlicht."
               : canPublish
                 ? "Noch nicht veröffentlicht — nur du siehst es."
-                : "Das Einladungs-Paket ist noch nicht bezahlt — erst danach lässt sich das Event veröffentlichen."}
+                : "Noch nichts bezahlt — mit einem Paket oder der Fotosammlung könnt ihr veröffentlichen."}
           </div>
         </div>
         {event.status !== "PUBLISHED" && (

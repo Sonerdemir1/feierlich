@@ -21,10 +21,21 @@ const nextConfig: NextConfig = {
       // weiterhin. Fix: die beiden Regeln schliessen sich jetzt per
       // Regex gegenseitig aus, jeder Pfad matcht nur noch genau eine.
       {
-        source: "/:path((?!e/).*)",
+        source: "/:path((?!e/|beispiel/vorschau).*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      // Beispiel-Vorschau: laeuft im Handy auf der Startseite, darf deshalb
+      // von der eigenen Seite eingebettet werden. Enthaelt nur Beispieldaten.
+      {
+        source: "/beispiel/vorschau",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],

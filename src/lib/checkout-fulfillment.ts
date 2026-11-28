@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { sendEmail } from "./email";
+import { PHOTO_ADDON_FEATURES, PHOTO_ADDON_KEY } from "./event-features";
 
 // Idempotente Erfuellung nach erfolgreicher Stripe-Zahlung — wird sowohl
 // vom Webhook (src/app/api/webhooks/stripe/route.ts, greift auch wenn der
@@ -47,6 +48,20 @@ export async function markEventAddOnPaid(eventAddOnId: string, paymentIntentId: 
     where: { id: eventAddOnId },
     data: { status: "PAID", stripePaymentIntentId: paymentIntentId },
   });
+
+  // Die gekauften Bereiche sofort einschalten — beim Anlegen des Events
+  // wurden sie ohne Bezahlung ausgeschaltet gespeichert.
+  const addOn = await prisma.addOn.findUnique({ where: { id: row.addOnId } });
+  if (addOn?.key === PHOTO_ADDON_KEY) {
+    const modules = await prisma.module.findMany({ where: { key: { in: PHOTO_ADDON_FEATURES } } });
+    for (const m of modules) {
+      await prisma.eventModule.upsert({
+        where: { eventId_moduleId: { eventId: row.eventId, moduleId: m.id } },
+        update: { enabled: true },
+        create: { eventId: row.eventId, moduleId: m.id, enabled: true },
+      });
+    }
+  }
 }
 
 export async function markWeddingPortraitDownloadPaid(downloadId: string, paymentIntentId: string | null) {

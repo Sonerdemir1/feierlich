@@ -19,5 +19,13 @@ export default async function Page({ searchParams }: PageProps<"/erstellen">) {
     (Object.keys(LOOKS) as LookKey[]).map((key) => [key, templates.find((t) => t.name === LOOKS[key].templateName)?.id ?? fallback.id]),
   ) as Record<LookKey, string>;
 
-  return <Builder initialLook={lookKeyFrom(sp.look) ?? "bordeaux"} templateIds={templateIds} loggedIn={Boolean(session?.user)} />;
+  return (
+    <Builder
+      initialLook={lookKeyFrom(sp.look) ?? "bordeaux"}
+      photosOnly={sp.ziel === "fotos"}
+      paket={typeof sp.paket === "string" && /^[a-z-]{1,30}$/.test(sp.paket) ? sp.paket : undefined}
+      templateIds={templateIds}
+      loggedIn={Boolean(session?.user)}
+    />
+  );
 }

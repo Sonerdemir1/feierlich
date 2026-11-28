@@ -1,5 +1,6 @@
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { LookCards } from "@/components/einladung/LookCards";
+import { PhoneShowcase } from "@/components/site/PhoneShowcase";
 import "@/components/marketing/zera/zera.css";
 
 // Statt des Katalogs einzelner Karten waehlt das Paar einen von drei Looks
@@ -9,7 +10,7 @@ import "@/components/marketing/zera/zera.css";
 export function VorlagenGallery() {
   return (
     <div className="zc-page">
-      <SiteHeader />
+      <SiteHeader back={{ href: "/", label: "Zur Startseite" }} />
 
       <div className="zc-full" style={{ paddingTop: "clamp(40px, 6vw, 72px)", paddingBottom: 72 }}>
         <div className="zc-centered-head">
@@ -21,6 +22,16 @@ export function VorlagenGallery() {
         </div>
         <LookCards />
       </div>
+      <PhoneShowcase
+        copy={{
+          title: "So sieht eure Seite",
+          accent: "am Ende aus.",
+          text: "Wählt einen Look und seht ihn euch im Handy an. Mit eurem eigenen Foto und euren Daten.",
+          envelope: "Mit Umschlag ansehen",
+          create: "Diese Seite erstellen",
+          frame: "Beispiel einer fertigen Einladung",
+        }}
+      />
 
       <SiteFooter />
     </div>

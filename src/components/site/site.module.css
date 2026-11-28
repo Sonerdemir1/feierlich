@@ -140,3 +140,9 @@
 .nav :global(.zc-nav-lang-btn.is-active) { background: var(--ink); color: #fff; cursor: default; }
 .price ul { list-style: none; padding-left: 0; }
 .price li::before { content: "✓"; margin-right: 8px; color: var(--terracotta); }
+.backRow { padding: 4px clamp(20px, 5vw, 64px) 0; background: var(--ivory); }
+.backRow a { display: inline-block; padding: 12px 0; font-size: 14px; font-weight: 500; color: var(--terracotta); text-decoration: none; }
+.faq { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 680px; text-align: left; }
+.faq details { border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 0 20px; }
+.faq summary { padding: 18px 0; font-size: 16px; font-weight: 500; cursor: pointer; }
+.faq p { margin: 0 0 18px; line-height: 1.65; color: var(--ink-soft); }

@@ -17,10 +17,25 @@
 // prisma/seed.ts) — dieselbe Quelle, aus der auch die Homepage-Preiskarten
 // und /preise/[key] ihre Funktionslisten bauen, statt einer eigenen,
 // unabhaengig gepflegten Tier-Zuordnung.
+export const PHOTO_ADDON_KEY = "photo-video-collection";
+// Was die Foto- & Video-Sammlung auch ohne Paket freischaltet. Das
+// Gaestebuch gehoert dazu, so wird sie auf der Startseite verkauft.
+export const PHOTO_ADDON_FEATURES = ["gallery", "guestbook"];
+
+type AddOnRows = { status: string; addOn: { key: string } }[];
+
+export function hasPaidPhotoAddOn(event: { addOns?: AddOnRows }): boolean {
+  return Boolean(event.addOns?.some((row) => row.status === "PAID" && row.addOn.key === PHOTO_ADDON_KEY));
+}
+
+// Fuer Prisma-Abfragen: damit eventHasFeature() das Zusatzpaket sieht.
+export const ADDONS_FOR_FEATURES = { select: { status: true, addOn: { select: { key: true } } } } as const;
+
 export function eventHasFeature(
-  event: { order: { status: string; package: { features: string } } | null },
+  event: { order: { status: string; package: { features: string } } | null; addOns?: AddOnRows },
   featureKey: string
 ): boolean {
+  if (PHOTO_ADDON_FEATURES.includes(featureKey) && hasPaidPhotoAddOn(event)) return true;
   if (!event.order || event.order.status !== "PAID") return false;
   const features: string[] = JSON.parse(event.order.package.features || "[]");
   return features.includes(featureKey);

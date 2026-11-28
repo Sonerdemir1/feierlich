@@ -7,7 +7,7 @@ import { validateMediaFile, saveEventMedia, mediaKindFromMime } from "@/lib/uplo
 import { aiTranslateConfigured, detectAndTranslate } from "@/lib/ai-translate";
 import { AI_CONSENT_TEXT_VERSION, revokeAiConsent } from "@/lib/ai-consent";
 import { moderateMediaContent } from "@/lib/ai-moderation";
-import { eventHasFeature } from "@/lib/event-features";
+import { ADDONS_FOR_FEATURES, eventHasFeature } from "@/lib/event-features";
 
 // Serverseitige Tier-Sperre fuer Sitzplan-Suche/Gaestebuch/Galerie (siehe
 // event-features.ts) — die Sichtbarkeit der Abschnitte auf der Seite selbst
@@ -19,7 +19,7 @@ import { eventHasFeature } from "@/lib/event-features";
 async function requireEventFeature(eventId: string, featureKey: string, redirectTo: string) {
   const event = await prisma.event.findUnique({
     where: { id: eventId },
-    select: { order: { select: { status: true, package: { select: { features: true } } } } },
+    select: { order: { select: { status: true, package: { select: { features: true } } } }, addOns: ADDONS_FOR_FEATURES },
   });
   if (!eventHasFeature(event ?? { order: null }, featureKey)) {
     redirect(redirectTo);

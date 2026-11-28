@@ -6,6 +6,7 @@ import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { FilmStory } from "./FilmStory";
 import { Carousel, FlipIn, Marquee } from "./GalleryStage";
 import motionStyles from "./gallery.module.css";
+import { PhoneShowcase } from "./PhoneShowcase";
 import styles from "./site.module.css";
 
 export type HomePageProps = {
@@ -32,8 +33,18 @@ const EXTRA = {
     badge: "Für Düğün, Kına und Hochzeit",
     trust: ["Kein Abo", "Gäste brauchen keine App"],
     once: "einmalig",
-    hero: { title: "Hundert Blickwinkel.", accent: "Ein gemeinsames Album.", sub: "Eure Gäste laden Fotos und Videos direkt im Browser hoch. Ohne App.", cta: "Jetzt starten" },
-    example: "Beispieleinladung öffnen",
+    hero: { title: "Hundert Blickwinkel.", accent: "Ein gemeinsames Album.", sub: "Eure Gäste laden Fotos und Videos direkt im Browser hoch. Ohne App.", cta: "Fotos & Videos sammeln" },
+    example: "So sieht eure Seite aus",
+    showcase: { title: "Das bekommen", accent: "eure Gäste.", text: "Eine eigene Seite mit eurem Foto, Countdown, Ort, Ablauf, Zusagen und Fotos. Wählt einen Look und seht ihn euch an.", envelope: "Mit Umschlag ansehen", create: "Diese Seite erstellen", frame: "Beispiel einer fertigen Einladung" },
+    faqTitle: "Häufige Fragen",
+    faq: [
+      ["Brauchen unsere Gäste eine App?", "Nein. Sie scannen den QR-Code oder öffnen euren Link und laden direkt im Browser hoch."],
+      ["Wann bezahlen wir?", "Erstellen und Vorschau sind kostenlos. Bezahlt wird einmal, bevor ihr veröffentlicht. Es gibt kein Abo."],
+      ["Können wir nur Fotos sammeln, ohne Einladung?", "Ja. Die Foto- & Video-Sammlung ist einzeln buchbar, mit Gästebuch."],
+      ["Wer sieht die Fotos?", "Neue Uploads prüft ihr zuerst. Eure Seite teilt ihr per Link oder QR-Code, sie wird nicht in Suchmaschinen gelistet."],
+      ["Welche Dateien gehen?", "Fotos als JPG, PNG, WEBP oder GIF bis 8 MB, Videos als MP4, MOV oder WEBM bis 100 MB."],
+    ],
+    contactLine: "Noch eine Frage? Schreibt uns",
     film: {
       title: "Eure Einladung.",
       accent: "Ein Moment wie im Kino.",
@@ -41,7 +52,7 @@ const EXTRA = {
       secondTitle: "Alle Fotos.",
       secondAccent: "Von allen Gästen.",
       sub: "Eure Gäste scannen den QR-Code und laden Fotos und Videos direkt im Browser hoch. Ohne App.",
-      cta: "Jetzt starten",
+      cta: "Fotos & Videos sammeln",
     },
     howTitle: ["Ihr feiert.", "Die Bilder kommen von selbst."],
     steps: [
@@ -49,7 +60,8 @@ const EXTRA = {
       ["Gäste laden hoch", "Scannen, Foto oder Video wählen, senden. Direkt im Browser."],
       ["Album genießen", "Ihr prüft die Bilder und entscheidet, was sichtbar wird."],
     ],
-    choose: "Paket ansehen",
+    choose: "Was ist enthalten?",
+    start: "Mit diesem Paket starten",
     compare: "Alle Pakete im Vergleich",
     closing: ["Bereit für", "euren großen Tag?"],
     closingText: "Umschlag mit Siegel, euer Foto und alle Infos auf eurer eigenen Seite.",
@@ -59,8 +71,18 @@ const EXTRA = {
     badge: "Düğün, Kına ve Nikâh için",
     trust: ["Abonelik yok", "Misafirlerin uygulamaya ihtiyacı yok"],
     once: "tek seferlik",
-    hero: { title: "Yüzlerce bakış açısı.", accent: "Tek ortak albüm.", sub: "Misafirleriniz fotoğraf ve videoları doğrudan tarayıcıdan yükler. Uygulama gerekmez.", cta: "Hemen başla" },
-    example: "Örnek davetiyeyi aç",
+    hero: { title: "Yüzlerce bakış açısı.", accent: "Tek ortak albüm.", sub: "Misafirleriniz fotoğraf ve videoları doğrudan tarayıcıdan yükler. Uygulama gerekmez.", cta: "Fotoğraf ve video topla" },
+    example: "Sayfanız nasıl görünecek",
+    showcase: { title: "Misafirleriniz", accent: "bunu görecek.", text: "Fotoğrafınız, geri sayım, konum, program, katılım bildirimi ve fotoğraflarla size özel bir sayfa. Bir görünüm seçin.", envelope: "Zarfla birlikte izle", create: "Bu sayfayı oluştur", frame: "Hazır davetiye örneği" },
+    faqTitle: "Sık sorulan sorular",
+    faq: [
+      ["Misafirlerin uygulamaya ihtiyacı var mı?", "Hayır. QR kodu okutur veya bağlantınızı açar ve doğrudan tarayıcıdan yüklerler."],
+      ["Ne zaman ödeme yapıyoruz?", "Oluşturma ve önizleme ücretsizdir. Yayınlamadan önce bir kez ödenir. Abonelik yoktur."],
+      ["Davetiye olmadan sadece fotoğraf toplayabilir miyiz?", "Evet. Fotoğraf ve video toplama, anı defteriyle birlikte ayrıca alınabilir."],
+      ["Fotoğrafları kim görür?", "Yeni yüklemeleri önce siz incelersiniz. Sayfanızı bağlantı veya QR kod ile paylaşırsınız, arama motorlarında listelenmez."],
+      ["Hangi dosyalar olur?", "8 MB'a kadar JPG, PNG, WEBP veya GIF fotoğraflar; 100 MB'a kadar MP4, MOV veya WEBM videolar."],
+    ],
+    contactLine: "Başka sorunuz mu var? Bize yazın",
     film: {
       title: "Davetiyeniz.",
       accent: "Sinema gibi bir an.",
@@ -68,7 +90,7 @@ const EXTRA = {
       secondTitle: "Tüm fotoğraflar.",
       secondAccent: "Tüm misafirlerden.",
       sub: "Misafirleriniz QR kodu okutup fotoğraf ve videoları doğrudan tarayıcıdan yükler. Uygulama gerekmez.",
-      cta: "Hemen başla",
+      cta: "Fotoğraf ve video topla",
     },
     howTitle: ["Siz eğlenin.", "Fotoğraflar kendiliğinden gelsin."],
     steps: [
@@ -76,7 +98,8 @@ const EXTRA = {
       ["Misafirler yüklesin", "Okutup fotoğraf veya video seçsinler. Doğrudan tarayıcıdan."],
       ["Albümün keyfini çıkarın", "Fotoğrafları inceleyip neyin görüneceğine siz karar verin."],
     ],
-    choose: "Paketi incele",
+    choose: "Neler dahil?",
+    start: "Bu paketle başla",
     compare: "Tüm paketleri karşılaştır",
     closing: ["Büyük gününüze", "hazır mısınız?"],
     closingText: "Mühürlü zarf, fotoğrafınız ve tüm bilgiler size özel sayfada.",
@@ -94,6 +117,7 @@ export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
       <SiteHeader locale={locale} />
       <Carousel badge={x.badge} {...x.hero} trust={trustLine} example={x.example} />
       <Marquee />
+      <PhoneShowcase copy={x.showcase} />
       <FilmStory copy={x.film} />
 
       <section className={motionStyles.band}>
@@ -122,6 +146,21 @@ export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
 
       <Pricing packages={packages} photoVideoAddOn={photoVideoAddOn} locale={locale} />
 
+      <section className={styles.band} id="fragen">
+        <h2 className={styles.title}>{x.faqTitle}</h2>
+        <div className={styles.faq}>
+          {x.faq.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+        <Link href="/kontakt" className={styles.more}>
+          {x.contactLine} →
+        </Link>
+      </section>
+
       <Closing locale={locale} />
 
       <SiteFooter locale={locale} tagline={t.footer.tagline} />
@@ -146,7 +185,7 @@ function Pricing({ packages, photoVideoAddOn, locale }: HomePageProps) {
               <li key={feature}>{feature}</li>
             ))}
           </ul>
-          <Link href="/dashboard" className={styles.cta}>
+          <Link href="/erstellen?ziel=fotos" className={styles.cta}>
             {t.hero.ctaPrimary}
           </Link>
         </div>
@@ -167,8 +206,11 @@ function Pricing({ packages, photoVideoAddOn, locale }: HomePageProps) {
                 ))}
               </ul>
             </details>
-            <Link href={`/preise/${pkg.slug}`} className={styles.ghost}>
-              {x.choose}
+            <Link href={`/erstellen?paket=${pkg.slug}`} className={styles.ghost}>
+              {x.start}
+            </Link>
+            <Link href={`/preise/${pkg.slug}`} className={styles.more}>
+              {x.choose} →
             </Link>
           </div>
         ))}

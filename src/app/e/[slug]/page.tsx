@@ -39,7 +39,7 @@ import { isPast } from "@/lib/time";
 import { getEventWeather, weatherCodeInfo } from "@/lib/weather";
 import { submitRsvp, findSeat, uploadGalleryPhoto, setUploaderName, revokeGalleryMediaConsent, submitGuestbookEntry, submitMusicRequest, confirmCheckIn, checkInGuestByName } from "./actions";
 import { AI_CONSENT_GENERAL_TEXT } from "@/lib/ai-consent";
-import { eventHasFeature } from "@/lib/event-features";
+import { ADDONS_FOR_FEATURES, eventHasFeature, hasPaidPhotoAddOn, PHOTO_ADDON_FEATURES } from "@/lib/event-features";
 import { activeSectionOrder, sectionOrderIndex as sectionOrderIndexFn } from "@/lib/section-order";
 import { ReorderableSection } from "@/components/public/ReorderableSection";
 import { LOOKS, lookKeyFrom } from "@/lib/looks";
@@ -69,6 +69,7 @@ async function getEvent(slug: string) {
       audioInvitation: true,
       videoMessage: true,
       order: { include: { package: true } },
+      addOns: ADDONS_FOR_FEATURES,
     },
   });
 }
@@ -156,7 +157,11 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   const eventModules = await prisma.eventModule.findMany({ where: { eventId: event.id } });
   const enabled = new Map(eventModules.map((em) => [em.moduleId, em.enabled]));
   const modules = await prisma.module.findMany();
+  // Nur Fotosammlung gekauft, kein Paket: die Seite zeigt dann allein
+  // Galerie und Gaestebuch, nicht die uebrigen Einladungs-Bereiche.
+  const photoOnly = hasPaidPhotoAddOn(event) && event.order?.status !== "PAID";
   const isModuleOn = (key: string) => {
+    if (photoOnly && !PHOTO_ADDON_FEATURES.includes(key)) return false;
     const m = modules.find((mm) => mm.key === key);
     if (!m) return false;
     return enabled.get(m.id) ?? true;

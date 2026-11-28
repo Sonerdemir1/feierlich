@@ -74,13 +74,13 @@ export function Carousel({
         </motion.div>
       </div>
       <p>{sub}</p>
-      <Link href="/erstellen" className={styles.cta}>
+      <Link href="/erstellen?ziel=fotos" className={styles.cta}>
         {cta} →
       </Link>
       <p className={styles.trust}>{trust}</p>
-      <Link href="/beispiel" className={styles.example}>
-        ▶ {example}
-      </Link>
+      <a href="#beispiel" className={styles.example}>
+        {example} ↓
+      </a>
     </section>
   );
 }

@@ -17,7 +17,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function DatenschutzPage() {
   return (
     <>
-    <SiteHeader />
+    <SiteHeader back={{ href: "/", label: "Zur Startseite" }} />
     <main style={{ background: "var(--ivory)", minHeight: "70vh", padding: "40px 24px 80px" }}>
       <div style={{ maxWidth: 680, margin: "0 auto" }}>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "clamp(26px, 7vw, 32px)", color: "var(--ink)", marginBottom: 8 }}>

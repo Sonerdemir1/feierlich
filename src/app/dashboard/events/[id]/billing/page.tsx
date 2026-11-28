@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { packageSlug } from "@/lib/packages";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { startCheckout } from "./actions";
@@ -39,9 +41,13 @@ export default async function BillingPage({
   const cancelled = sp.cancelled === "1";
   const errorKey = typeof sp.error === "string" ? sp.error : undefined;
   const free = sp.free === "1";
+  const chosen = typeof sp.paket === "string" ? sp.paket : undefined;
 
   return (
     <div>
+      <Link href={`/dashboard/events/${event.id}`} style={{ display: "inline-block", padding: "8px 0", fontSize: 13, color: "var(--terracotta)" }}>
+        ← Zurück zum Event
+      </Link>
       <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 28, color: "var(--ink)", marginBottom: 6 }}>
         Paket &amp; Zahlung
       </h1>
@@ -86,16 +92,20 @@ export default async function BillingPage({
         {packages.map((pkg) => {
           const features: string[] = JSON.parse(pkg.features || "[]");
           const isCurrent = order?.packageId === pkg.id && order.status === "PAID";
+          const isChosen = !isCurrent && chosen === packageSlug(pkg.key);
           return (
             <div
               key={pkg.id}
               style={{
-                border: isCurrent ? "1px solid var(--terracotta)" : "1px solid var(--line)",
+                border: isCurrent || isChosen ? "2px solid var(--terracotta)" : "1px solid var(--line)",
+                borderRadius: 22,
+                background: "#fff",
                 padding: "18px 20px",
                 display: "flex",
                 flexDirection: "column",
               }}
             >
+              {isChosen && <div style={{ fontSize: 11, fontWeight: 600, color: "var(--terracotta)", marginBottom: 6 }}>EURE AUSWAHL</div>}
               <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>{pkg.name}</div>
               <div style={{ fontFamily: "var(--font-display)", fontSize: 26, margin: "8px 0", color: "var(--ink)" }}>
                 {formatPrice(pkg.priceCents, "EUR")}

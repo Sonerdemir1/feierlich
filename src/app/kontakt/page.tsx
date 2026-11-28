@@ -10,7 +10,7 @@ export default async function KontaktPage({ searchParams }: PageProps<"/kontakt"
 
   return (
     <>
-    <SiteHeader />
+    <SiteHeader back={{ href: "/", label: "Zur Startseite" }} />
     <main style={{ background: "var(--ivory)", minHeight: "70vh", padding: "40px 24px 80px" }}>
       <div style={{ maxWidth: 520, margin: "0 auto" }}>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 32, color: "var(--ink)", marginBottom: 10 }}>

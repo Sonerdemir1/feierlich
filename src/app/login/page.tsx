@@ -55,6 +55,10 @@ export default function LoginPage() {
           </button>
         </form>
 
+        <Link href="/" style={{ display: "block", marginTop: 20, fontSize: 13, color: "var(--terracotta)" }}>
+          ← Zurück zur Startseite
+        </Link>
+
         <details style={{ marginTop: 20 }}>
           <summary style={{ cursor: "pointer", fontSize: 12.5, color: "var(--terracotta-dark)", fontWeight: 600 }}>
             Stattdessen mit Passwort anmelden

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { NewEventWizard } from "@/components/dashboard/NewEventWizard";
 import { aiTextConfigured } from "@/lib/ai-text";
@@ -16,6 +17,9 @@ export default async function NewEventPage() {
 
   return (
     <div>
+      <Link href="/dashboard" style={{ display: "inline-block", padding: "8px 0", fontSize: 13, color: "var(--terracotta)" }}>
+        ← Meine Events
+      </Link>
       <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 28, color: "var(--ink)", marginBottom: 8 }}>
         Neues Event
       </h1>

@@ -37,6 +37,9 @@ export default async function LoginErrorPage({ searchParams }: PageProps<"/login
         <Link href="/login" className="btn btn-primary" style={{ justifyContent: "center", padding: 14, width: "100%" }}>
           {cta}
         </Link>
+        <Link href="/" style={{ display: "block", marginTop: 16, fontSize: 13, color: "var(--terracotta)" }}>
+          ← Zurück zur Startseite
+        </Link>
       </div>
     </main>
   );

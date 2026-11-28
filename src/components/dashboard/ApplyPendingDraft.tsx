@@ -78,7 +78,11 @@ export function ApplyPendingDraft() {
         delete drafts[templateId];
         window.localStorage.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(drafts));
         if (data?.eventId) {
-          router.push(`/dashboard/events/${data.eventId}`);
+          // Vorher gewaehltes Paket direkt zur Bezahlseite mitnehmen.
+          const paket = typeof draft.paket === "string" ? draft.paket : "";
+          router.push(
+            paket ? `/dashboard/events/${data.eventId}/billing?paket=${encodeURIComponent(paket)}` : `/dashboard/events/${data.eventId}`,
+          );
         } else {
           setError(true);
         }

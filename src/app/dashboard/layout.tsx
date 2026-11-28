@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
 
@@ -38,6 +39,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <span>einladi</span>
         </a>
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 14, rowGap: 8 }}>
+          <a href="/dashboard" style={{ fontSize: 13, color: "var(--ink)", padding: "8px 0" }}>
+            Meine Events
+          </a>
+          <Link href="/" style={{ fontSize: 13, color: "var(--ink)", padding: "8px 0" }}>
+            Startseite
+          </Link>
           {session.user.role === "ADMIN" && (
             <a href="/admin" style={{ fontSize: 13, color: "var(--terracotta-dark)", fontWeight: 600 }}>
               Admin-Bereich
