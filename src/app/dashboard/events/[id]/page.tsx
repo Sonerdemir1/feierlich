@@ -52,6 +52,7 @@ import { RsvpBreakdownBar } from "@/components/dashboard/RsvpBreakdownBar";
 import { PlaceAutocompleteInput } from "@/components/dashboard/PlaceAutocompleteInput";
 import { DeleteEventButton } from "@/components/dashboard/DeleteEventButton";
 import { GOOGLE_MAPS_API_KEY } from "@/lib/google-maps";
+import { NextSteps } from "@/components/dashboard/NextSteps";
 import { LookPanel, LookSwitch } from "@/components/dashboard/LookPanel";
 import { LOOKS, lookFromStyleJson } from "@/lib/looks";
 import { DesignEditor } from "@/components/dashboard/DesignEditor";
@@ -413,38 +414,63 @@ export default async function EventDetailPage({
         {statusLabel[event.status] ?? event.status}
       </p>
 
-      {/* Fotos sammeln — das Hauptangebot, deshalb ganz oben. */}
-      <div className="card" style={{ padding: "20px 22px", marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
-        <div style={{ flex: "1 1 260px" }}>
-          <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ink)", marginBottom: 4 }}>Fotos &amp; Videos sammeln</div>
-          <div style={{ fontSize: 13, color: "var(--ink-soft)", lineHeight: 1.6 }}>
-            {!hasPhotos
-              ? "Gäste laden Fotos und Videos hoch und schreiben ins Gästebuch. Einmal freischalten, kein Abo."
-              : event.status === "PUBLISHED"
-                ? "Aktiv. Druckt den QR-Code und stellt ihn auf die Tische."
-                : "Freigeschaltet. Jetzt veröffentlichen, damit eure Gäste hochladen können."}
-          </div>
-        </div>
-        {!hasPhotos ? (
-          photoAddOn && (
-            <form action={startAddOnCheckout.bind(null, event.id)}>
-              <input type="hidden" name="addOnKey" value={photoAddOn.key} />
-              <button type="submit" className="btn btn-primary">
-                Für {new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(photoAddOn.priceCents / 100)} freischalten
-              </button>
-            </form>
-          )
-        ) : event.status !== "PUBLISHED" ? (
-          <form action={publishEvent.bind(null, event.id)}>
-            <button type="submit" className="btn btn-primary">Jetzt veröffentlichen</button>
-          </form>
-        ) : (
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <a className="btn btn-primary" href={`/dashboard/events/${event.id}/qr/EVENT_PAGE?format=png&download=1`}>QR-Code laden</a>
-            <Link className="btn btn-ghost" href={`/dashboard/events/${event.id}/memories`}>Fotos ansehen</Link>
-          </div>
-        )}
-      </div>
+      <NextSteps
+        steps={[
+          { title: "Seite angelegt", text: "", done: true },
+          {
+            title: "Euer Foto",
+            text: "Es wird der Hintergrund eurer Seite.",
+            done: Boolean(event.coverImage),
+            action: (
+              <form action={uploadCoverImage.bind(null, event.id)} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required aria-label="Foto auswählen" style={{ maxWidth: 220, fontSize: 12 }} />
+                <button type="submit" className="btn btn-primary">Hochladen</button>
+              </form>
+            ),
+          },
+          {
+            title: "Freischalten",
+            text: "Einmal bezahlen, kein Abo: nur Fotos sammeln oder ein Einladungs-Paket.",
+            done: photoPaid || event.order?.status === "PAID",
+            action: (
+              <>
+                {photoAddOn && (
+                  <form action={startAddOnCheckout.bind(null, event.id)}>
+                    <input type="hidden" name="addOnKey" value={photoAddOn.key} />
+                    <button type="submit" className="btn btn-primary">
+                      Nur Fotos: {new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(photoAddOn.priceCents / 100)}
+                    </button>
+                  </form>
+                )}
+                <Link href={`/dashboard/events/${event.id}/billing`} className="btn btn-ghost">Pakete ansehen</Link>
+              </>
+            ),
+          },
+          {
+            title: "Veröffentlichen",
+            text: "Danach erreichen eure Gäste die Seite über Link und QR-Code.",
+            done: event.status === "PUBLISHED",
+            action: (
+              <form action={publishEvent.bind(null, event.id)}>
+                <button type="submit" className="btn btn-primary">Jetzt veröffentlichen</button>
+              </form>
+            ),
+          },
+          {
+            title: "QR-Code verteilen",
+            text: hasPhotos
+              ? "Druckt den Code für die Tische. Neue Fotos prüft ihr unter „Fotos ansehen“."
+              : "Druckt den Code oder teilt den Link mit euren Gästen.",
+            done: false,
+            action: (
+              <>
+                <a className="btn btn-primary" href={`/dashboard/events/${event.id}/qr/EVENT_PAGE?format=png&download=1`}>QR-Code laden</a>
+                {hasPhotos && <Link className="btn btn-ghost" href={`/dashboard/events/${event.id}/memories`}>Fotos ansehen</Link>}
+              </>
+            ),
+          },
+        ]}
+      />
 
       {/* Design & Vorschau — bewusst ganz oben, direkt sichtbar ohne
           Scrollen (frueheres Nutzer-Feedback: "rechts ist komplett frei,
@@ -660,38 +686,40 @@ export default async function EventDetailPage({
         </div>
       </div>
 
-      {/* Vorlage wechseln */}
-      <div className="card" style={{ padding: "20px 22px", marginBottom: 20 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)", marginBottom: 4 }}>Vorlage</div>
-        <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginBottom: 14 }}>
-          Aktuell: <strong>{event.template.name}</strong> ({event.template.category}). Beim Wechsel werden Farben,
-          Schriftart und Verzierungen auf die neue Vorlage zurückgesetzt.
-        </div>
-        <details>
-          <summary style={{ cursor: "pointer", fontSize: 12.5, color: "var(--terracotta-dark)", fontWeight: 600 }}>
-            Andere Vorlage wählen
-          </summary>
-          <form action={changeTemplate.bind(null, event.id)} style={{ marginTop: 16 }}>
-            {[...templatesByCategory.entries()].map(([category, items]) => (
-              <div key={category} style={{ marginBottom: 22 }}>
-                <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--ink-soft)", marginBottom: 8 }}>{category}</div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
-                  {items.map((t) => (
-                    <label key={t.id} className="tpl-pick">
-                      <input type="radio" name="templateId" value={t.id} defaultChecked={t.id === event.templateId} style={{ position: "absolute", opacity: 0 }} />
-                      <TemplatePreview layoutKey={t.layoutKey} />
-                      <div className="tpl-pick-label">{t.name}</div>
-                    </label>
-                  ))}
+      {/* Vorlage wechseln — nur fuer Events im alten Karten-Design */}
+      {!look && (
+        <div className="card" style={{ padding: "20px 22px", marginBottom: 20 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)", marginBottom: 4 }}>Vorlage</div>
+          <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginBottom: 14 }}>
+            Aktuell: <strong>{event.template.name}</strong> ({event.template.category}). Beim Wechsel werden Farben,
+            Schriftart und Verzierungen auf die neue Vorlage zurückgesetzt.
+          </div>
+          <details>
+            <summary style={{ cursor: "pointer", fontSize: 12.5, color: "var(--terracotta-dark)", fontWeight: 600 }}>
+              Andere Vorlage wählen
+            </summary>
+            <form action={changeTemplate.bind(null, event.id)} style={{ marginTop: 16 }}>
+              {[...templatesByCategory.entries()].map(([category, items]) => (
+                <div key={category} style={{ marginBottom: 22 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--ink-soft)", marginBottom: 8 }}>{category}</div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
+                    {items.map((t) => (
+                      <label key={t.id} className="tpl-pick">
+                        <input type="radio" name="templateId" value={t.id} defaultChecked={t.id === event.templateId} style={{ position: "absolute", opacity: 0 }} />
+                        <TemplatePreview layoutKey={t.layoutKey} />
+                        <div className="tpl-pick-label">{t.name}</div>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-            <button type="submit" className="btn btn-primary" style={{ padding: "10px 20px", fontSize: 12.5 }}>
-              Vorlage übernehmen
-            </button>
-          </form>
-        </details>
-      </div>
+              ))}
+              <button type="submit" className="btn btn-primary" style={{ padding: "10px 20px", fontSize: 12.5 }}>
+                Vorlage übernehmen
+              </button>
+            </form>
+          </details>
+        </div>
+      )}
 
       {/* Titelbild */}
       <div className="card" style={{ padding: "20px 22px", marginBottom: 20 }}>

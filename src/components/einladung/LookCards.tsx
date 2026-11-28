@@ -3,17 +3,19 @@ import { LOOKS, type LookKey } from "@/lib/looks";
 import styles from "./look-cards.module.css";
 
 // Auswahl der drei Looks (ersetzt den frueheren Katalog einzelner Karten).
-export function LookCards() {
+const TR_HINTS: Record<LookKey, string> = { bordeaux: "Kına ve Düğün için", creme: "Aydınlık ve klasik", nachtblau: "Asil ve şenlikli" };
+
+export function LookCards({ locale = "de" }: { locale?: "de" | "tr" }) {
   return (
     <ul className={styles.grid}>
       {(Object.keys(LOOKS) as LookKey[]).map((key) => (
         <li key={key}>
           <Link href={`/erstellen?look=${key}`} className={styles.card}>
             {/* eslint-disable-next-line @next/next/no-img-element -- statisches Umschlagbild */}
-            <img src={LOOKS[key].cover} alt={`Umschlag ${LOOKS[key].name}`} loading="lazy" />
+            <img src={LOOKS[key].cover} alt={`${locale === "tr" ? "Zarf" : "Umschlag"} ${LOOKS[key].name}`} loading="lazy" />
             <strong>{LOOKS[key].name}</strong>
-            <span>{LOOKS[key].hint}</span>
-            <em>Mit diesem Look starten</em>
+            <span>{locale === "tr" ? TR_HINTS[key] : LOOKS[key].hint}</span>
+            <em>{locale === "tr" ? "Bu görünümle başla" : "Mit diesem Look starten"}</em>
           </Link>
         </li>
       ))}

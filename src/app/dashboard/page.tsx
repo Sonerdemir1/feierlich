@@ -2,13 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { EventList } from "@/components/dashboard/EventList";
 import { ApplyPendingDraft } from "@/components/dashboard/ApplyPendingDraft";
-
-const statusLabel: Record<string, string> = {
-  DRAFT: "Entwurf",
-  PUBLISHED: "Veröffentlicht",
-  ARCHIVED: "Archiviert",
-};
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -20,7 +15,7 @@ export default async function DashboardPage() {
 
   const events = await prisma.event.findMany({
     where: { ownerId: session.user.id },
-    include: { eventType: true, template: true },
+    include: { eventType: true, template: true, coverImage: true },
     orderBy: { createdAt: "desc" },
   });
 
@@ -51,35 +46,19 @@ export default async function DashboardPage() {
           </Link>
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {events.map((e) => (
-            <Link
-              key={e.id}
-              href={`/dashboard/events/${e.id}`}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                border: "1px solid var(--line)",
-                background: "var(--ivory-2)",
-                padding: "18px 22px",
-                textDecoration: "none",
-                color: "var(--ink)",
-              }}
-            >
-              <div>
-                <div style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 600 }}>{e.title}</div>
-                <div style={{ fontSize: 12.5, color: "var(--ink-soft)", marginTop: 4 }}>
-                  {e.eventType.name} · {e.template.name} ·{" "}
-                  {new Intl.DateTimeFormat("de-DE").format(e.eventDate)}
-                </div>
-              </div>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--terracotta-dark)" }}>
-                {statusLabel[e.status] ?? e.status}
-              </span>
-            </Link>
-          ))}
-        </div>
+        <EventList
+          events={events.map((e) => ({
+            id: e.id,
+            title: e.title,
+            status: e.status,
+            typeName: e.eventType.name,
+            templateName: e.template.name,
+            styleJson: e.styleJson,
+            coverUrl: e.coverImage?.url ?? null,
+            previewUrl: e.template.previewUrl,
+            eventDate: e.eventDate,
+          }))}
+        />
       )}
     </div>
   );

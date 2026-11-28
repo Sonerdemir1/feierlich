@@ -1,0 +1,17 @@
+.box { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: var(--shadow-sm); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; }
+.head strong { font-size: 18px; font-weight: 600; color: var(--ink); }
+.head span { font-size: 13px; color: var(--ink-soft); }
+.bar { display: flex; gap: 6px; }
+.bar span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.bar span.filled { background: var(--terracotta); }
+.list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid transparent; border-radius: 16px; font-size: 14px; color: var(--ink-soft); }
+.list li.current { border-color: var(--terracotta); background: var(--ivory); color: var(--ink); }
+.list li.done { color: var(--ink-faint); }
+.mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ivory-2); font-size: 13px; font-weight: 600; }
+.done .mark { background: var(--terracotta); color: #fff; }
+.current .mark { background: var(--ink); color: #fff; }
+.body { display: flex; flex: 1 1 220px; flex-direction: column; gap: 2px; line-height: 1.5; }
+.body b { font-weight: 600; }
+.action { display: flex; flex-wrap: wrap; gap: 8px; }

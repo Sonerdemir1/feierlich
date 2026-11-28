@@ -62,6 +62,7 @@ const EXTRA = {
     ],
     choose: "Was ist enthalten?",
     start: "Mit diesem Paket starten",
+    features: "Funktionen anzeigen",
     compare: "Alle Pakete im Vergleich",
     closing: ["Bereit für", "euren großen Tag?"],
     closingText: "Umschlag mit Siegel, euer Foto und alle Infos auf eurer eigenen Seite.",
@@ -100,6 +101,7 @@ const EXTRA = {
     ],
     choose: "Neler dahil?",
     start: "Bu paketle başla",
+    features: "Özellikleri göster",
     compare: "Tüm paketleri karşılaştır",
     closing: ["Büyük gününüze", "hazır mısınız?"],
     closingText: "Mühürlü zarf, fotoğrafınız ve tüm bilgiler size özel sayfada.",
@@ -141,7 +143,7 @@ export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
       <section className={`${styles.band} ${styles.sand}`} id="vorlagen">
         <h2 className={styles.title}>{t.vorlagen.heading}</h2>
         <p className={styles.lead}>{t.vorlagen.desc}</p>
-        <LookCards />
+        <LookCards locale={locale} />
       </section>
 
       <Pricing packages={packages} photoVideoAddOn={photoVideoAddOn} locale={locale} />
@@ -199,7 +201,9 @@ function Pricing({ packages, photoVideoAddOn, locale }: HomePageProps) {
             <span className={styles.amount}>{eur.format(pkg.priceCents / 100)}</span>
             {pkg.description && <p>{pkg.description}</p>}
             <details>
-              <summary>{pkg.features.length} ✓</summary>
+              <summary>
+                {x.features} ({pkg.features.length})
+              </summary>
               <ul>
                 {pkg.features.map((feature) => (
                   <li key={feature}>{feature}</li>
