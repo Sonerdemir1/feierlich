@@ -39,6 +39,7 @@ export function buildDesignUpdate(formData: FormData, existingStyleJson?: string
   const style: Record<string, unknown> = {};
   if (fontId) style.fontId = fontId;
   if (ornaments) style.ornaments = true;
+  if (existing.look) style.look = existing.look;
   if (existing.photoShape) style.photoShape = existing.photoShape;
   if (existing.showFloral) style.showFloral = existing.showFloral;
   if (existing.showPhotoBackground) style.showPhotoBackground = existing.showPhotoBackground;

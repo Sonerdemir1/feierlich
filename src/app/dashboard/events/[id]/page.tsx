@@ -12,6 +12,7 @@ import {
   toggleModule,
   publishEvent,
   gatedModuleKeys,
+  setEventLook,
   resetDesign,
   changeTemplate,
   updateSlug,
@@ -51,6 +52,8 @@ import { RsvpBreakdownBar } from "@/components/dashboard/RsvpBreakdownBar";
 import { PlaceAutocompleteInput } from "@/components/dashboard/PlaceAutocompleteInput";
 import { DeleteEventButton } from "@/components/dashboard/DeleteEventButton";
 import { GOOGLE_MAPS_API_KEY } from "@/lib/google-maps";
+import { LookPanel, LookSwitch } from "@/components/dashboard/LookPanel";
+import { LOOKS, lookFromStyleJson } from "@/lib/looks";
 import { DesignEditor } from "@/components/dashboard/DesignEditor";
 import { activeSectionOrder } from "@/lib/section-order";
 import { EinladiKiChat } from "@/components/dashboard/EinladiKiChat";
@@ -197,6 +200,8 @@ export default async function EventDetailPage({
   const activeStyle: { fontId?: string; ornaments?: boolean; elements?: StyleElements; sectionOrder?: string[] } = event.styleJson
     ? JSON.parse(event.styleJson)
     : {};
+  const look = lookFromStyleJson(event.styleJson);
+  const switchLook = setEventLook.bind(null, event.id);
   const hasStyleOverride = Boolean(event.styleJson && event.styleJson !== "{}");
   // Inline Ein-/Ausblenden + Umsortieren direkt am Element auf der echten
   // Gaeste-Seite (ReorderableSection.tsx) — dieselbe Quelle/Fallback-Liste
@@ -390,7 +395,7 @@ export default async function EventDetailPage({
   return (
     <div>
       <div style={{ fontSize: 12, color: "var(--terracotta-dark)", marginBottom: 8 }}>
-        {event.eventType.name} · {event.template.name}
+        {event.eventType.name} · {look ? `Look ${LOOKS[look].name}` : event.template.name}
       </div>
       <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 32, color: "var(--ink)", marginBottom: 6 }}>
         {event.title}
@@ -406,12 +411,28 @@ export default async function EventDetailPage({
       <div className="card" style={{ padding: "20px 22px", marginBottom: 32 }}>
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--ink)", marginBottom: 4 }}>Design &amp; Vorschau</div>
         <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginBottom: 16 }}>
-          Farben, Schriftart &amp; Verzierungen anpassen — wirkt sofort auf die Vorschau rechts, ohne Neuladen.
+          {look ? "So sehen eure Gäste die Seite (der Umschlag wird hier übersprungen)." : "Farben, Schriftart & Verzierungen anpassen — wirkt sofort auf die Vorschau rechts, ohne Neuladen."}
         </div>
+        {!look && (
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)", marginBottom: 8 }}>Neu: eigene Seite mit Umschlag. Wählt einen Look.</div>
+            <LookSwitch current={null} action={switchLook} />
+          </div>
+        )}
         <DesignEditor
           eventId={event.id}
           eventSlug={event.slug}
-          coverImageVersion={event.coverImageId ?? "none"}
+          // Bei Looks laedt die Vorschau auch nach Aenderungen an den Details neu.
+          coverImageVersion={
+            look
+              ? [look, event.coverImageId, event.title, event.eventDate.toISOString(), event.eventTime, event.locationName, event.locationAddress, event.description].join("|")
+              : (event.coverImageId ?? "none")
+          }
+          lookPanelSlot={
+            look ? (
+              <LookPanel current={look} photoUrl={event.coverImage?.url ?? null} switchAction={switchLook} photoAction={uploadCoverImage.bind(null, event.id)} />
+            ) : undefined
+          }
           initialColors={activeColors}
           initialFontId={activeStyle.fontId}
           initialOrnaments={Boolean(activeStyle.ornaments)}

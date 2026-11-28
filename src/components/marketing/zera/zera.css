@@ -6,10 +6,13 @@
    fuer Seite abgeloest).
    Genutzt von: src/app/HomeChapters.tsx (echte Startseite), /preise/vergleich. */
 .zc-page {
-  --zc-bg: #f2eee6;
-  --zc-ink: #1a1a1a;
-  --zc-muted: #8a8478;
-  --zc-accent: #b89968;
+  --zc-bg: #faf8f4;
+  --zc-ink: #1a1410;
+  --zc-muted: #756a5b;
+  --zc-accent: #6e1f33;
+  /* Neue Schriften auch auf den noch aelteren Unterseiten. */
+  --font-fraunces: var(--font-display);
+  --font-karla: var(--font-body);
   background: var(--zc-bg);
   color: var(--zc-ink);
 }
@@ -878,3 +881,9 @@
     gap: 28px;
   }
 }
+
+/* Design 2026-11: normale Schreibweise, runde Formen. */
+.zc-page .zc-heading { text-transform: none; font-weight: 500; letter-spacing: -0.02em; }
+.zc-page .zc-nav-logo { font-style: normal; font-weight: 600; }
+.zc-page .zc-btn { border-radius: 40px; }
+.zc-page .zc-pricing-card { border-radius: 22px; }

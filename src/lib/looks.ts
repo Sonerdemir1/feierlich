@@ -45,3 +45,19 @@ export const LOOKS: Record<LookKey, Look> = {
 export function lookKeyFrom(value: unknown): LookKey | null {
   return typeof value === "string" && Object.hasOwn(LOOKS, value) ? (value as LookKey) : null;
 }
+
+// Liest den Look aus Event.styleJson (null = altes Karten-Design).
+export function lookFromStyleJson(styleJson: string | null | undefined): LookKey | null {
+  if (!styleJson) return null;
+  try {
+    return lookKeyFrom(JSON.parse(styleJson)?.look);
+  } catch {
+    return null;
+  }
+}
+
+// Beim Zuruecksetzen des Designs bleibt der gewaehlte Look erhalten.
+export function lookOnlyStyleJson(styleJson: string | null | undefined): string | null {
+  const look = lookFromStyleJson(styleJson);
+  return look ? JSON.stringify({ look }) : null;
+}

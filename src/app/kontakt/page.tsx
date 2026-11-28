@@ -1,19 +1,7 @@
-import Link from "next/link";
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { sendContactMessage } from "./actions";
 
 export const metadata = { title: "Kontakt – einladi" };
-
-function Logo() {
-  return (
-    <Link href="/" className="logo">
-      <svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="var(--terracotta)" strokeWidth="1.4">
-        <rect x="1" y="1" width="26" height="20" rx="1.5" />
-        <path d="M1.5 2l12 9.5 12-9.5" />
-      </svg>
-      <span>einladi</span>
-    </Link>
-  );
-}
 
 export default async function KontaktPage({ searchParams }: PageProps<"/kontakt">) {
   const sp = await searchParams;
@@ -21,11 +9,10 @@ export default async function KontaktPage({ searchParams }: PageProps<"/kontakt"
   const error = sp.error === "missing-fields";
 
   return (
-    <main style={{ background: "var(--ivory)", minHeight: "100vh", padding: "40px 24px 80px" }}>
+    <>
+    <SiteHeader />
+    <main style={{ background: "var(--ivory)", minHeight: "70vh", padding: "40px 24px 80px" }}>
       <div style={{ maxWidth: 520, margin: "0 auto" }}>
-        <div style={{ marginBottom: 40 }}>
-          <Logo />
-        </div>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 32, color: "var(--ink)", marginBottom: 10 }}>
           Kontakt
         </h1>
@@ -84,5 +71,7 @@ export default async function KontaktPage({ searchParams }: PageProps<"/kontakt"
         </form>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

@@ -676,6 +676,9 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           <VideoEnvelope videoUrl={event.envelopeVideo.url} primary={colors.primary}>
             {look ? lookHero : heroInner}
           </VideoEnvelope>
+        ) : look && editMode ? (
+          // Im Dashboard direkt die Seite zeigen, ohne Umschlag.
+          lookHero
         ) : look ? (
           <EnvelopeOpen background={look.envelope.background} accent={look.envelope.accent} primary={look.envelope.primary}>
             {lookHero}

@@ -2,29 +2,30 @@
 
 import { useState } from "react";
 import { EventTypePicker } from "./EventTypePicker";
-import { TemplatePicker } from "./TemplatePicker";
+import { LookChoice } from "./LookChoice";
+import type { LookKey } from "@/lib/looks";
 import { createEvent, suggestEventDescription } from "@/app/dashboard/events/actions";
 import { AI_BUDGET_EXCEEDED_MESSAGE } from "@/lib/ai-budget-constants";
 import { PlaceAutocompleteInput } from "./PlaceAutocompleteInput";
 import { GOOGLE_MAPS_API_KEY } from "@/lib/google-maps";
 
 type EventTypeOption = { id: string; name: string; category: string };
-type TemplateOption = { id: string; name: string; category: string; layoutKey: string };
 
-const STEPS = ["Eventtyp", "Template", "Eventdaten"] as const;
+const STEPS = ["Anlass", "Look", "Daten"] as const;
 
 export function NewEventWizard({
   eventTypes,
-  templates,
+  lookTemplates,
   aiTextConfigured,
 }: {
   eventTypes: EventTypeOption[];
-  templates: TemplateOption[];
+  lookTemplates: Record<LookKey, string>;
   aiTextConfigured: boolean;
 }) {
   const [step, setStep] = useState(0);
   const [eventTypeId, setEventTypeId] = useState("");
-  const [templateId, setTemplateId] = useState("");
+  const [look, setLook] = useState<LookKey | "">("");
+  const templateId = look ? lookTemplates[look] : "";
   const [title, setTitle] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [description, setDescription] = useState("");
@@ -55,6 +56,7 @@ export function NewEventWizard({
     <form action={createEvent}>
       <input type="hidden" name="eventTypeId" value={eventTypeId} />
       <input type="hidden" name="templateId" value={templateId} />
+      <input type="hidden" name="look" value={look} />
 
       <div style={{ display: "flex", gap: 6, marginBottom: 32 }}>
         {STEPS.map((label, i) => (
@@ -79,7 +81,7 @@ export function NewEventWizard({
         <EventTypePicker eventTypes={eventTypes} value={eventTypeId} onChange={setEventTypeId} />
       )}
 
-      {step === 1 && <TemplatePicker templates={templates} value={templateId} onChange={setTemplateId} />}
+      {step === 1 && <LookChoice value={look} onChange={setLook} />}
 
       {step === 2 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 480 }}>

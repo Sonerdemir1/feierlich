@@ -1,26 +1,14 @@
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import Link from "next/link";
 
 export const metadata = { title: "Impressum – einladi", robots: { index: false, follow: false } };
 
-function Logo() {
-  return (
-    <Link href="/" className="logo">
-      <svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="var(--terracotta)" strokeWidth="1.4">
-        <rect x="1" y="1" width="26" height="20" rx="1.5" />
-        <path d="M1.5 2l12 9.5 12-9.5" />
-      </svg>
-      <span>einladi</span>
-    </Link>
-  );
-}
-
 export default function ImpressumPage() {
   return (
-    <main style={{ background: "var(--ivory)", minHeight: "100vh", padding: "40px 24px 80px" }}>
+    <>
+    <SiteHeader />
+    <main style={{ background: "var(--ivory)", minHeight: "70vh", padding: "40px 24px 80px" }}>
       <div style={{ maxWidth: 640, margin: "0 auto" }}>
-        <div style={{ marginBottom: 40 }}>
-          <Logo />
-        </div>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 32, color: "var(--ink)", marginBottom: 28 }}>
           Impressum
         </h1>
@@ -87,5 +75,7 @@ export default function ImpressumPage() {
         </Link>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

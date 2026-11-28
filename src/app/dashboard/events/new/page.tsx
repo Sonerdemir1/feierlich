@@ -1,12 +1,18 @@
 import { prisma } from "@/lib/prisma";
 import { NewEventWizard } from "@/components/dashboard/NewEventWizard";
 import { aiTextConfigured } from "@/lib/ai-text";
+import { LOOKS, type LookKey } from "@/lib/looks";
 
 export default async function NewEventPage() {
   const [eventTypes, templates] = await Promise.all([
     prisma.eventType.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     prisma.template.findMany({ where: { status: "ACTIVE" }, orderBy: { sortOrder: "asc" } }),
   ]);
+
+  // Jeder Look haengt technisch an einer bestehenden Vorlage.
+  const lookTemplates = Object.fromEntries(
+    (Object.keys(LOOKS) as LookKey[]).map((key) => [key, (templates.find((t) => t.name === LOOKS[key].templateName) ?? templates[0])?.id ?? ""]),
+  ) as Record<LookKey, string>;
 
   return (
     <div>
@@ -19,7 +25,7 @@ export default async function NewEventPage() {
 
       <NewEventWizard
         eventTypes={eventTypes.map((et) => ({ id: et.id, name: et.name, category: et.category }))}
-        templates={templates.map((t) => ({ id: t.id, name: t.name, category: t.category, layoutKey: t.layoutKey }))}
+        lookTemplates={lookTemplates}
         aiTextConfigured={aiTextConfigured}
       />
     </div>

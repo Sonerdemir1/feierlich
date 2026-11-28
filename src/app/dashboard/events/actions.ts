@@ -17,6 +17,7 @@ import { stripe, CHECKOUT_PAYMENT_METHOD_TYPES } from "@/lib/stripe";
 import { markEventAddOnPaid } from "@/lib/checkout-fulfillment";
 import { buildDesignUpdate } from "@/lib/design-style";
 import { eventHasFeature } from "@/lib/event-features";
+import { lookKeyFrom, lookOnlyStyleJson } from "@/lib/looks";
 
 const REFERRAL_COOKIE = "ref_partner";
 
@@ -84,6 +85,8 @@ export async function createEvent(formData: FormData) {
   const locationLng = locationLngRaw ? Number(locationLngRaw) : null;
   const description = String(formData.get("description") ?? "").trim() || null;
 
+  const look = lookKeyFrom(formData.get("look"));
+
   if (!title || !eventTypeId || !templateId || !eventDate) {
     throw new Error("Bitte Eventtyp, Template, Titel und Datum ausfüllen.");
   }
@@ -103,6 +106,7 @@ export async function createEvent(formData: FormData) {
       locationLat,
       locationLng,
       description,
+      styleJson: look ? JSON.stringify({ look }) : null,
       ownerId: session.user.id,
     },
   });
@@ -533,9 +537,27 @@ export async function saveDesign(eventId: string, formData: FormData) {
   redirect(`/dashboard/events/${eventId}`);
 }
 
+// Look der eigenen Paar-Seite setzen oder wechseln. Uebrige Einstellungen
+// im styleJson (z. B. Abschnitts-Reihenfolge) bleiben erhalten.
+export async function setEventLook(eventId: string, formData: FormData) {
+  const { event } = await requireOwnedEvent(eventId);
+  const look = lookKeyFrom(formData.get("look"));
+  if (!look) redirect(`/dashboard/events/${eventId}`);
+  let style: Record<string, unknown> = {};
+  try {
+    style = event.styleJson ? JSON.parse(event.styleJson) : {};
+  } catch {
+    // defektes JSON: neu beginnen
+  }
+  await prisma.event.update({ where: { id: eventId }, data: { styleJson: JSON.stringify({ ...style, look }) } });
+  revalidatePath(`/dashboard/events/${eventId}`);
+  revalidatePath(`/e/${event.slug}`);
+  redirect(`/dashboard/events/${eventId}`);
+}
+
 export async function resetDesign(eventId: string) {
   const { event } = await requireOwnedEvent(eventId);
-  await prisma.event.update({ where: { id: eventId }, data: { colorOverride: null, styleJson: null } });
+  await prisma.event.update({ where: { id: eventId }, data: { colorOverride: null, styleJson: lookOnlyStyleJson(event.styleJson) } });
   revalidatePath(`/dashboard/events/${eventId}`);
   revalidatePath(`/e/${event.slug}`);
   redirect(`/dashboard/events/${eventId}`);
@@ -560,7 +582,7 @@ export async function changeTemplate(eventId: string, formData: FormData) {
 
   await prisma.event.update({
     where: { id: eventId },
-    data: { templateId, colorOverride: null, styleJson: null },
+    data: { templateId, colorOverride: null, styleJson: lookOnlyStyleJson(event.styleJson) },
   });
   revalidatePath(`/dashboard/events/${eventId}`);
   revalidatePath(`/e/${event.slug}`);

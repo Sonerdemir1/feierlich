@@ -88,6 +88,7 @@ export function DesignEditor({
   aiTextConfigured,
   aiTextAttemptsLeft,
   detailsFormSlot,
+  lookPanelSlot,
 }: {
   eventId: string;
   eventSlug: string;
@@ -143,6 +144,9 @@ export function DesignEditor({
   // Fertig gerendertes "Details bearbeiten"-Formular (Server Component/
   // Server Action aus page.tsx) — siehe Kommentar bei PANEL_TABS oben.
   detailsFormSlot: ReactNode;
+  // Gesetzt bei Events mit Look: ersetzt die Karten-Einstellungen (Farben,
+  // Schrift), die auf der neuen Paar-Seite nicht gelten.
+  lookPanelSlot?: ReactNode;
 }) {
   const router = useRouter();
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -732,7 +736,11 @@ export function DesignEditor({
             ✕
           </button>
         )}
-        <ContextPanel tabs={PANEL_TABS} activeTabId={activeTab} onTabChange={setActiveTab}>
+        <ContextPanel
+          tabs={lookPanelSlot ? PANEL_TABS.map((t) => (t.id === "design" ? { ...t, label: "Look & Foto" } : t)) : PANEL_TABS}
+          activeTabId={activeTab}
+          onTabChange={setActiveTab}
+        >
           {activeTab === "details" ? (
             detailsFormSlot
           ) : activeTab === "envelope" ? (
@@ -767,6 +775,8 @@ export function DesignEditor({
               uploadAction={uploadVideoMessageAction}
               removeAction={removeVideoMessageAction}
             />
+          ) : lookPanelSlot && !hasSelection ? (
+            lookPanelSlot
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {/* Ausgewaehltes Element steht ZUERST im Panel (wie in

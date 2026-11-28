@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Plus_Jakarta_Sans,
-  Inter,
+  Geist,
+  Newsreader,
   Playfair_Display,
   Cinzel,
   Great_Vibes,
@@ -23,20 +23,11 @@ import { CookieNotice } from "@/components/CookieNotice";
 import { getLocale } from "@/lib/i18n";
 import "./globals.css";
 
-// App-Chrom (Nav, Dashboard, Buttons) — moderne, geometrische Grotesk statt
-// der bisherigen Serife, passend zur neuen SaaS-Design-Sprache.
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  style: ["normal", "italic"],
-});
-
-const inter = Inter({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+// Oberflaeche (Nav, Dashboard, Buttons): eine klare Grotesk, dazu eine
+// kursive Serife fuer die zweite Zeile grosser Ueberschriften.
+const geist = Geist({ variable: "--font-display", subsets: ["latin", "latin-ext"] });
+const geistBody = Geist({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
+const newsreader = Newsreader({ variable: "--font-accent", subsets: ["latin", "latin-ext"], style: ["italic"] });
 
 // Kuratierte Zusatz-Schriften fuer die Design-Anpassung (Vorlagen-Editor
 // ohne Anmeldung) — bewusst eine kleine, kuratierte Auswahl statt eines
@@ -111,7 +102,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#211C19",
+  themeColor: "#faf8f4",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -119,7 +110,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${jakarta.variable} ${inter.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} ${poppins.variable} ${fraunces.variable} ${karla.variable} ${cormorantGaramond.variable} ${workSans.variable} ${ebGaramond.variable} ${abrilFatface.variable} ${dancingScript.variable} ${sacramento.variable} ${specialElite.variable} ${courierPrime.variable} ${manrope.variable}`}
+      className={`${geist.variable} ${geistBody.variable} ${newsreader.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} ${poppins.variable} ${fraunces.variable} ${karla.variable} ${cormorantGaramond.variable} ${workSans.variable} ${ebGaramond.variable} ${abrilFatface.variable} ${dancingScript.variable} ${sacramento.variable} ${specialElite.variable} ${courierPrime.variable} ${manrope.variable}`}
     >
       <body>
         {children}

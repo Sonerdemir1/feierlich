@@ -19,7 +19,7 @@ export default function LoginPage() {
         padding: 24,
       }}
     >
-      <div style={{ width: "100%", maxWidth: 380, border: "1px solid var(--line)", padding: "40px 32px", background: "var(--ivory-2)" }}>
+      <div style={{ width: "100%", maxWidth: 380, border: "1px solid var(--line)", padding: "40px 32px", background: "#fff", borderRadius: 22, boxShadow: "var(--shadow-md)" }}>
         <Link href="/" className="logo" style={{ marginBottom: 28, display: "flex" }}>
           <svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="var(--terracotta)" strokeWidth="1.4">
             <rect x="1" y="1" width="26" height="20" rx="1.5" />

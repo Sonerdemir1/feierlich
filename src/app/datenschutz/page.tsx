@@ -1,18 +1,7 @@
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import Link from "next/link";
 
 export const metadata = { title: "Datenschutzerklärung – einladi", robots: { index: false, follow: false } };
-
-function Logo() {
-  return (
-    <Link href="/" className="logo">
-      <svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="var(--terracotta)" strokeWidth="1.4">
-        <rect x="1" y="1" width="26" height="20" rx="1.5" />
-        <path d="M1.5 2l12 9.5 12-9.5" />
-      </svg>
-      <span>einladi</span>
-    </Link>
-  );
-}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -27,12 +16,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function DatenschutzPage() {
   return (
-    <main style={{ background: "var(--ivory)", minHeight: "100vh", padding: "40px 24px 80px" }}>
+    <>
+    <SiteHeader />
+    <main style={{ background: "var(--ivory)", minHeight: "70vh", padding: "40px 24px 80px" }}>
       <div style={{ maxWidth: 680, margin: "0 auto" }}>
-        <div style={{ marginBottom: 40 }}>
-          <Logo />
-        </div>
-        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 32, color: "var(--ink)", marginBottom: 8 }}>
+        <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "clamp(26px, 7vw, 32px)", color: "var(--ink)", marginBottom: 8 }}>
           Datenschutzerklärung
         </h1>
         <p style={{ fontSize: 13, color: "var(--ink-faint)", marginBottom: 32 }}>Stand: September 2026</p>
@@ -158,5 +146,7 @@ export default function DatenschutzPage() {
         </Link>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

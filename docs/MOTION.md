@@ -9,6 +9,17 @@
 
 ---
 
+> **Aktuell gueltig seit 2026-11 (ersetzt §1 und §2 sowie die Kachel-Beschreibung in §3):**
+> Vorbild ist die Anmutung von davetsy.de (nur Aufbau und Wirkung, nie deren Texte oder Bilder).
+> - Farben: Creme `#faf8f4`, Sand `#f2eee6`, Text `#1a1410`, Bordeaux `#6e1f33` als Aktionsfarbe, Gold nur auf dunklem Grund.
+> - Schrift: Geist, zweite Zeile grosser Ueberschriften in kursiver Newsreader. Keine Versal-Ueberschriften, keine Kapitelnummern.
+> - Formen: runde Knoepfe (Pillen), Karten mit 22 px Radius, Handy-Mockup mit schwebenden Vorteilen.
+> - Startseite: Fotos & Gaestebuch zuerst. Abschnitte unterhalb des ersten Bildschirms nutzen `CameraSection`.
+> - Paare waehlen einen von drei Looks (`src/lib/looks.ts`) statt einzelner Karten; Umschlag-Oeffnung als Video (`CinematicEnvelope`).
+> - §4 bis §7 gelten weiter.
+
+---
+
 ## 0. Was das Produkt ist
 
 Einladi verkauft digitale Einladungskarten für Hochzeit, Verlobung, Kına, Düğün, Sünnet, Geburtstag, Babyshower und Firmenevents – deutsch und türkisch. Die Kunden sind Brautpaare und Familien, die einen einmaligen Moment im Leben planen. Sie öffnen die Seite zu 85 % auf dem Handy, oft abends, oft zu zweit auf einem Bildschirm.

@@ -1,29 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  /* Redesign Phase 1, Runde 2: die kuehle Indigo/Grau-Palette der ersten
-     Fassung kam als "zu kalt" zurueck — Form/Struktur (Radius, Schatten,
-     Schrift) blieb dagegen ausdruecklich erwuenscht. Diese Fassung kehrt
-     zu den warmen, urspruenglichen Farbwerten zurueck, behaelt aber die
-     neue Formensprache (Radius/Schatten/Hover) bei. */
-  --ivory: #faf6ef;
-  --ivory-2: #f3ecdf;
-  --ink: #211c19;
-  --ink-soft: #5c5248;
-  --ink-faint: #8a7f6e;
-  --line: #e4d9c8;
-  --terracotta: #b2543a;
-  --terracotta-dark: #8f4029;
-  --gold: #b9975b;
-  --blush: #f0d9cc;
-  --sage: #8f9b6e;
+  /* Design 2026-11 (docs/MOTION.md §0): helles Creme, Bordeaux als
+     Aktionsfarbe, runde Formen. Die alten Namen (--terracotta usw.) bleiben,
+     damit alle Seiten ohne Einzelumbau mitziehen. */
+  --ivory: #faf8f4;
+  --ivory-2: #f2eee6;
+  --ink: #1a1410;
+  --ink-soft: #62574a;
+  --ink-faint: #756a5b;
+  --line: #e3dacb;
+  --terracotta: #6e1f33;
+  --terracotta-dark: #561828;
+  --gold: #a8854a;
+  --blush: #efe0dc;
+  --sage: #6f8061;
 
-  --radius: 10px;
-  --shadow-sm: 0 1px 2px rgba(33, 28, 25, 0.05), 0 1px 3px rgba(33, 28, 25, 0.07);
-  --shadow-md: 0 4px 16px rgba(33, 28, 25, 0.09);
+  --radius: 16px;
+  --shadow-sm: 0 1px 2px rgba(60, 40, 20, 0.05), 0 1px 3px rgba(60, 40, 20, 0.07);
+  --shadow-md: 0 12px 28px rgba(60, 40, 20, 0.14);
+}
 
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 12px;
 }
 
 /* docs/MOTION.md — Farbwelt "Tinte & Kerzenlicht" (helle Fassung), fuer die
@@ -580,8 +581,8 @@ a {
 }
 .logo span {
   font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   font-size: 22px;
   color: var(--ink);
   letter-spacing: 0.01em;
@@ -630,7 +631,7 @@ nav {
   align-items: center;
   gap: 8px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 40px;
   cursor: pointer;
   font-family: var(--font-body);
   text-decoration: none;
@@ -669,7 +670,7 @@ nav {
 .card {
   background: #ffffff;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 22px;
   box-shadow: var(--shadow-sm);
   transition: box-shadow 0.15s ease, transform 0.15s ease;
 }

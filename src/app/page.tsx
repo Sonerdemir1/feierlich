@@ -1,8 +1,7 @@
-import { getGalleryCategories } from "@/lib/gallery-templates-data";
 import { prisma } from "@/lib/prisma";
 import { packageSlug } from "@/lib/packages";
 import { getLocale } from "@/lib/i18n";
-import { HomeChapters } from "./HomeChapters";
+import { HomePage } from "@/components/site/HomePage";
 
 // Ohne dies versucht `next build`, diese Seite bei jedem Deploy statisch
 // vorzurendern und braucht dafuer eine live erreichbare Datenbank zur
@@ -10,17 +9,8 @@ import { HomeChapters } from "./HomeChapters";
 // Postgres-Containers) schlaegt das sonst fehl.
 export const dynamic = "force-dynamic";
 
-export default async function Home({ searchParams }: PageProps<"/">) {
-  const sp = await searchParams;
-  // Startseiten-Paket-CTA — ?paket=<packageSlug> reicht das gewaehlte
-  // Paket bis zur Vorlagen-Galerie durch (siehe PricingChapter "Dieses
-  // Paket waehlen" -> /?paket=<slug>#vorlagen, sowie DesignStudio.tsx
-  // initialPackageSlug/TIER_BY_PACKAGE_KEY). Ein ungueltiger Wert faellt
-  // im Gestalten-Bereich auf den Premium-Plus-Standard zurueck.
-  const paket = typeof sp.paket === "string" ? sp.paket : undefined;
-
-  const [categories, packages, modules, photoVideoAddOn, locale] = await Promise.all([
-    getGalleryCategories(),
+export default async function Home() {
+  const [packages, modules, photoVideoAddOn, locale] = await Promise.all([
     prisma.package.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     prisma.module.findMany(),
     prisma.addOn.findUnique({ where: { key: "photo-video-collection" } }),
@@ -39,9 +29,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   }));
 
   return (
-    <HomeChapters
-      categories={categories}
-      paket={paket}
+    <HomePage
       packages={packagesForClient}
       photoVideoAddOn={photoVideoAddOn ? { name: photoVideoAddOn.name, priceCents: photoVideoAddOn.priceCents } : null}
       locale={locale}
