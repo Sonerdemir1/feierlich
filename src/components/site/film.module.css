@@ -1,0 +1,36 @@
+.film { height: 420svh; background: #14070b; }
+.screen { position: sticky; top: 0; height: 100svh; overflow: hidden; color: #f7efe2; text-align: center; }
+.video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(10, 3, 5, 0.72) 100%); }
+.intro, .end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 22px;
+}
+.intro { justify-content: space-between; padding-top: 9svh; padding-bottom: 170px; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65); }
+.intro h1, .end h2, .still h1 { margin: 0; font-size: clamp(34px, 7vw, 76px); font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; }
+.intro em, .end em, .still em { display: block; font-family: var(--font-accent), Georgia, serif; font-weight: 400; color: #e9c783; }
+.intro span { font-size: 13px; letter-spacing: 0.26em; text-transform: uppercase; animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(8px); } }
+.flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 55%, #fffaf0 0%, #f3d9a8 45%, rgba(180, 110, 60, 0) 100%); }
+.space { position: absolute; inset: 0; perspective: 900px; transform-style: preserve-3d; pointer-events: none; }
+.flyer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vw, 320px);
+  aspect-ratio: 4 / 5;
+  margin: calc(min(46vw, 320px) * -0.625) 0 0 calc(min(46vw, 320px) * -0.5);
+  object-fit: cover;
+  border: 6px solid #f7efe2;
+  border-radius: 14px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+  will-change: transform, opacity;
+}
+.end { justify-content: center; gap: 18px; }
+.end p { max-width: 46ch; margin: 0; line-height: 1.6; color: #e4d5cb; }
+.end a, .still a { padding: 18px 34px; border-radius: 40px; background: #f7efe2; color: #1a1410; font-weight: 500; text-decoration: none; }
+.still { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 80px 24px; background: #14070b; color: #f7efe2; text-align: center; }
