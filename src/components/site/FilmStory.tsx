@@ -83,9 +83,9 @@ export function FilmStory({ copy }: { copy: FilmCopy }) {
   if (still) {
     return (
       <section className={styles.still}>
-        <h1>
+        <h2>
           {copy.title} <em>{copy.accent}</em>
-        </h1>
+        </h2>
         <p>{copy.sub}</p>
         <Link href="/erstellen?ziel=fotos">{copy.cta}</Link>
       </section>
@@ -107,10 +107,10 @@ export function FilmStory({ copy }: { copy: FilmCopy }) {
         />
         <span className={styles.shade} />
         <motion.div className={styles.intro} style={{ opacity: introOpacity, transform: introTransform }}>
-          <h1>
+          <h2>
             {copy.title}
             <em>{copy.accent}</em>
-          </h1>
+          </h2>
           <span>{copy.hint} ↓</span>
         </motion.div>
         <motion.span className={styles.flash} style={{ opacity: flash }} />

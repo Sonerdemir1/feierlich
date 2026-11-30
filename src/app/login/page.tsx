@@ -2,6 +2,8 @@ import Link from "next/link";
 import { signIn } from "@/auth";
 import { loginWithPassword } from "./actions";
 
+export const metadata = { title: "Anmelden – einladi" };
+
 export default function LoginPage() {
   async function login(formData: FormData) {
     "use server";

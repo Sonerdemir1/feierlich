@@ -15,7 +15,7 @@ export default function ImpressumPage() {
 
         <section style={{ marginBottom: 28 }}>
           <h2 style={{ fontSize: 13, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: 10 }}>
-            Angaben gemäß § 5 TMG
+            Angaben gemäß § 5 DDG
           </h2>
           <p style={{ fontSize: 14.5, lineHeight: 1.8, color: "var(--ink)" }}>
             Ismail Demir
@@ -53,20 +53,11 @@ export default function ImpressumPage() {
 
         <section style={{ marginBottom: 28 }}>
           <h2 style={{ fontSize: 13, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: 10 }}>
-            EU-Streitschlichtung
+            Verbraucherstreitbeilegung
           </h2>
           <p style={{ fontSize: 13.5, lineHeight: 1.75, color: "var(--ink-soft)" }}>
-            Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{" "}
-            <a
-              href="https://ec.europa.eu/consumers/odr/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: "var(--terracotta-dark)" }}
-            >
-              https://ec.europa.eu/consumers/odr/
-            </a>
-            . Unsere E-Mail-Adresse findet sich oben. Wir sind nicht verpflichtet und nicht bereit, an
-            Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+            Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer
+            Verbraucherschlichtungsstelle teilzunehmen.
           </p>
         </section>
 

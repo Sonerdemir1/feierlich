@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { emailSendingConfigured } from "@/lib/email";
 
+export const metadata = { title: "Anmelde-Link verschickt – einladi" };
+
 export default function VerifyRequestPage() {
   return (
     <main

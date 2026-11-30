@@ -13,6 +13,8 @@ const CONTENT: Record<string, { title: string; body: string; cta: string }> = {
   },
 };
 
+export const metadata = { title: "Anmeldung – einladi" };
+
 export default async function LoginErrorPage({ searchParams }: PageProps<"/login/error">) {
   const sp = await searchParams;
   const errorKey = typeof sp.error === "string" ? sp.error : undefined;

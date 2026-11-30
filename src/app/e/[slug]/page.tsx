@@ -1481,7 +1481,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
               // autoSubmit direkt beim Auswaehlen ein, kein zweiter Tap auf
               // einen separaten "Hochladen"-Button noetig. Der Name wird
               // erst danach im Erfolgs-Zustand oben optional nachgefragt.
-              <form action={uploadGalleryPhoto.bind(null, event.id, event.slug)} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <form className="upload-form" action={uploadGalleryPhoto.bind(null, event.id, event.slug)} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {galleryError && <p style={{ fontSize: 12, color: "#C9605C" }}>{uploadErrorLabel[galleryError]}</p>}
                 {uploadTable && (
                   <p style={{ fontSize: 12, color: colors.accent, fontWeight: 600 }}>
@@ -1506,7 +1506,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
                     wird der aktuelle Haekchen-Stand automatisch mit
                     uebernommen, kein zusaetzlicher Tap auf einen Absenden-
                     Button noetig. */}
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, textAlign: "left", fontSize: 11.5, color: colors.primary }}>
+                <div className="upload-consent" style={{ display: "flex", flexDirection: "column", gap: 8, textAlign: "left", fontSize: 11.5, color: colors.primary }}>
                   <label style={{ display: "flex", gap: 8, alignItems: "flex-start", cursor: "pointer" }}>
                     <input type="checkbox" name="aiConsentGeneral" style={{ marginTop: 2, flexShrink: 0 }} />
                     <span style={{ opacity: 0.85 }}>{AI_CONSENT_GENERAL_TEXT}</span>
@@ -1547,6 +1547,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
                     accept={mediaAccept}
                     required
                     autoSubmit
+                    prominent={Boolean(look)}
                     label={event.galleryButtonText || "Foto oder Video auswählen"}
                     colors={colors}
                     style={galleryButtonOverride}

@@ -104,7 +104,7 @@ export function Marquee() {
 export function FlipIn({ children, index = 0 }: { children: ReactNode; index?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center 0.6"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.65"] });
   const side = index % 2 ? 1 : -1;
   const transform = useTransform(scrollYProgress, (p) => {
     const rest = reduced ? 0 : 1 - p;

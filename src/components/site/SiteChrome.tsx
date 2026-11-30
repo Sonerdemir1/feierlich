@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
 import type { Locale } from "@/lib/i18n";
+import { MobileMenu } from "./MobileMenu";
 import styles from "./site.module.css";
 
 const COPY = {
-  de: { looks: "Looks", prices: "Preise", faq: "Fragen", login: "Anmelden", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz" },
-  tr: { looks: "Görünümler", prices: "Fiyatlar", faq: "Sorular", login: "Giriş", contact: "İletişim", imprint: "Künye", privacy: "Gizlilik" },
+  de: { looks: "Looks", prices: "Preise", faq: "Fragen", menu: "Menü", home: "Startseite", login: "Anmelden", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz" },
+  tr: { looks: "Görünümler", prices: "Fiyatlar", faq: "Sorular", menu: "Menü", home: "Ana sayfa", login: "Giriş", contact: "İletişim", imprint: "Künye", privacy: "Gizlilik" },
 } as const;
 
 // Gemeinsamer Kopf aller oeffentlichen Seiten. Sprachumschalter nur dort,
@@ -19,11 +20,23 @@ export function SiteHeader({ locale, back }: { locale?: Locale; back?: { href: s
         einladi
       </Link>
       <nav className={styles.nav}>
-        <Link href="/vorlagen">{t.looks}</Link>
-        <Link href="/#preise">{t.prices}</Link>
-        <Link href="/#fragen">{t.faq}</Link>
-        <Link href="/dashboard">{t.login}</Link>
+        <div className={styles.wide}>
+          <Link href="/vorlagen">{t.looks}</Link>
+          <Link href="/#preise">{t.prices}</Link>
+          <Link href="/#fragen">{t.faq}</Link>
+          <Link href="/dashboard">{t.login}</Link>
+        </div>
         {locale && <LanguageSwitcher locale={locale} redirectTo="/" />}
+        <MobileMenu
+          label={t.menu}
+          links={[
+            { href: "/", label: t.home },
+            { href: "/vorlagen", label: t.looks },
+            { href: "/#preise", label: t.prices },
+            { href: "/#fragen", label: t.faq },
+            { href: "/dashboard", label: t.login },
+          ]}
+        />
       </nav>
     </header>
     {back && (

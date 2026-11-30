@@ -4228,3 +4228,13 @@ footer a:hover {
   .dash select,
   .dash textarea { font-size: 16px !important; }
 }
+/* Gaeste-Seite im neuen Look: runde Kaesten, Upload-Knopf zuerst. */
+.look-page div[style*="border:1px solid"],
+.look-page div[style*="border: 1px solid"] { border-radius: 22px; }
+.look-page input:not([type="checkbox"]):not([type="radio"]),
+.look-page textarea,
+.look-page select { border-radius: 14px !important; }
+.look-page button[type="submit"] { border-radius: 40px !important; min-height: 48px; }
+.look-page .upload-form > div:has(> input[type="file"]) { order: -1; }
+.look-page .upload-form > p { order: -2; }
+.look-page .upload-consent { margin-top: 6px; font-size: 12.5px !important; }

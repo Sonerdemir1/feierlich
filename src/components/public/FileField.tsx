@@ -18,6 +18,7 @@ export function FileField({
   autoSubmit,
   onFileSelected,
   style,
+  prominent,
 }: {
   name: string;
   accept: string;
@@ -38,6 +39,8 @@ export function FileField({
   // Optionaler Text-Style-Override (galleryButtonText, Schritt 6) — gleiches
   // Muster wie bei den anderen Buttons in e/[slug]/page.tsx.
   style?: CSSProperties;
+  // Grosser Knopf mit Kamera-Zeichen: der wichtigste Handgriff der Gaeste.
+  prominent?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -70,9 +73,31 @@ export function FileField({
           fontSize: 13,
           textAlign: "left",
           cursor: "pointer",
+          ...(prominent
+            ? {
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 12,
+                minHeight: 64,
+                border: "none",
+                borderRadius: 40,
+                background: colors.accent,
+                color: colors.background,
+                fontSize: 19,
+                fontWeight: 600,
+                textAlign: "center",
+              }
+            : null),
           ...style,
         }}
       >
+        {prominent && (
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+        )}
         {fileName ?? label}
       </button>
     </div>
