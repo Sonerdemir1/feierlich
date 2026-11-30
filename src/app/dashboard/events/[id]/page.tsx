@@ -492,7 +492,7 @@ export default async function EventDetailPage({
           // Bei Looks laedt die Vorschau auch nach Aenderungen an den Details neu.
           coverImageVersion={
             look
-              ? [look, event.coverImageId, event.title, event.eventDate.toISOString(), event.eventTime, event.locationName, event.locationAddress, event.description].join("|")
+              ? [look, event.status, event.order?.status, photoPaid, event.coverImageId, event.title, event.eventDate.toISOString(), event.eventTime, event.locationName, event.locationAddress, event.description].join("|")
               : (event.coverImageId ?? "none")
           }
           lookPanelSlot={

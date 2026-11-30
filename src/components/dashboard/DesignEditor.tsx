@@ -715,7 +715,9 @@ export function DesignEditor({
           daneben, und genau das sollte dieser Umbau ja verhindern. */}
       <div style={{ flex: "2 1 460px", minWidth: 320, order: 1 }}>
         <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginBottom: 8 }}>
-          Tipp: Titel, Untertitel und Beschreibung direkt in der Vorschau anklicken und bearbeiten.
+          {lookPanelSlot
+            ? "Namen und Datum ändert ihr im Reiter „Details“."
+            : "Tipp: Titel, Untertitel und Beschreibung direkt in der Vorschau anklicken und bearbeiten."}
         </div>
         <div className="card" style={{ height: "min(82vh, 920px)", minHeight: 560 }}>
           <iframe

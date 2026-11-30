@@ -4209,4 +4209,22 @@ footer a:hover {
 .look-page [style*="Great Vibes"] { font-size: 34px !important; font-weight: 400 !important; line-height: 1.25 !important; }
 .look-page .iv-heading[style*="Great Vibes"] { font-size: 44px !important; }
 .look-page .customizer-card-agenda-row[style*="Great Vibes"] { font-family: inherit !important; font-size: 19px !important; }
-.look-page footer { background: transparent !important; }
+.look-page .iv-band { background: transparent !important; }
+.look-page .iv-band::before { display: none; }
+
+/* Aeltere Dashboard-Seiten zeichnen ihre Kaesten und Knoepfe per Inline-Stil
+   eckig. Hier zentral an die neue Form angeglichen. (Server und Browser
+   schreiben den Stil mit bzw. ohne Leerzeichen, deshalb beide Varianten.) */
+.dash div[style*="border:1px solid var(--line)"],
+.dash div[style*="border: 1px solid var(--line)"],
+.dash div[style*="border:1px dashed var(--line)"],
+.dash div[style*="border: 1px dashed var(--line)"] { border-radius: 18px; }
+.dash div[style*="border:1px solid #C97E5E"],
+.dash div[style*="border:1px solid var(--sage)"] { border-radius: 14px; }
+@media (max-width: 640px) {
+  .dash { padding: 24px 16px !important; }
+  .dash .card { padding: 18px 16px !important; }
+  .dash input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  .dash select,
+  .dash textarea { font-size: 16px !important; }
+}

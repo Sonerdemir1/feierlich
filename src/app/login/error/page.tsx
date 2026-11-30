@@ -29,7 +29,7 @@ export default async function LoginErrorPage({ searchParams }: PageProps<"/login
         padding: 24,
       }}
     >
-      <div style={{ width: "100%", maxWidth: 380, border: "1px solid var(--line)", padding: "40px 32px", background: "var(--ivory-2)", textAlign: "center" }}>
+      <div style={{ width: "100%", maxWidth: 380, border: "1px solid var(--line)", padding: "40px 32px", background: "#fff", borderRadius: 22, boxShadow: "var(--shadow-md)", textAlign: "center" }}>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 26, marginBottom: 12, color: "var(--ink)" }}>
           {title}
         </h1>

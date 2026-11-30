@@ -65,7 +65,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </form>
         </div>
       </header>
-      <main style={{ maxWidth: 960, margin: "0 auto", padding: "40px 28px" }}>{children}</main>
+      <main className="dash" style={{ maxWidth: 960, margin: "0 auto", padding: "40px 28px" }}>{children}</main>
     </div>
   );
 }
