@@ -1,3 +1,4 @@
+import { ipFrom } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { deleteObject } from "@/lib/storage";
 import { saveDraftMedia, validateDraftVideoFile, validateDraftAudioFile } from "@/lib/uploads";
@@ -74,7 +75,7 @@ async function cleanupExpiredDraftMedia(): Promise<void> {
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = ipFrom(request.headers);
   if (isRateLimited(ip)) return new Response("Zu viele Anfragen.", { status: 429 });
 
   cleanupExpiredDraftMedia().catch(() => {});

@@ -30,6 +30,24 @@ function getS3Client(): S3Client {
 
 export const storageDriver: "local" | "r2" = r2Configured ? "r2" : "local";
 
+// Auf Railway muss der Ordner auf einem Volume liegen, sonst loescht jedes
+// neue Deployment alle Uploads. Ein angehaengtes Volume wird automatisch
+// erkannt (RAILWAY_VOLUME_MOUNT_PATH).
+export const UPLOAD_ROOT =
+  process.env.UPLOAD_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(process.cwd(), "public", "uploads");
+
+if (storageDriver === "local" && process.env.RAILWAY_ENVIRONMENT && !process.env.RAILWAY_VOLUME_MOUNT_PATH) {
+  console.warn("[storage] ACHTUNG: Kein Railway-Volume und kein R2 — Uploads gehen beim naechsten Deployment verloren.");
+}
+
+// Wandelt "/uploads/..." in den Dateipfad um. null bei Pfaden, die aus dem
+// Upload-Ordner ausbrechen wuerden.
+export function localUploadPath(url: string): string | null {
+  const root = path.resolve(UPLOAD_ROOT);
+  const file = path.resolve(root, url.replace(/^\/uploads\//, ""));
+  return file.startsWith(root + path.sep) ? file : null;
+}
+
 // `key` ist ein relativer Pfad wie "events/<eventId>/<uuid>.png".
 export async function putObject(key: string, bytes: Buffer, mimeType: string): Promise<string> {
   if (storageDriver === "r2") {
@@ -39,9 +57,10 @@ export async function putObject(key: string, bytes: Buffer, mimeType: string): P
     return `${R2_PUBLIC_URL!.replace(/\/$/, "")}/${key}`;
   }
 
-  const dir = path.join(process.cwd(), "public", "uploads", path.dirname(key));
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(process.cwd(), "public", "uploads", key), bytes);
+  const file = localUploadPath(`/uploads/${key}`);
+  if (!file) throw new Error("Ungueltiger Speicherpfad.");
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, bytes);
   return `/uploads/${key}`;
 }
 
@@ -52,7 +71,9 @@ export async function putObject(key: string, bytes: Buffer, mimeType: string): P
 // bereits eine vollstaendige, oeffentlich erreichbare Adresse ist.
 export async function readObject(url: string): Promise<Buffer> {
   if (url.startsWith("/uploads/")) {
-    return readFile(path.join(process.cwd(), "public", url));
+    const file = localUploadPath(url);
+    if (!file) throw new Error("Ungueltiger Speicherpfad.");
+    return readFile(file);
   }
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Datei konnte nicht gelesen werden (${response.status}): ${url}`);
@@ -70,7 +91,9 @@ export async function readObject(url: string): Promise<Buffer> {
 // halten (siehe Kosten-Einordnung im entsprechenden Bericht).
 export async function deleteObject(url: string): Promise<void> {
   if (url.startsWith("/uploads/")) {
-    await unlink(path.join(process.cwd(), "public", url)).catch(() => {
+    const file = localUploadPath(url);
+    if (!file) return;
+    await unlink(file).catch(() => {
       // Datei bereits weg (z.B. doppelter Aufruf) — kein Fehler.
     });
     return;

@@ -6,6 +6,11 @@ const CONTENT: Record<string, { title: string; body: string; cta: string }> = {
     body: "E-Mail-Adresse oder Passwort sind falsch. Falls du noch kein Passwort festgelegt hast, nutze stattdessen den Anmelde-Link.",
     cta: "Zurück zur Anmeldung",
   },
+  RateLimit: {
+    title: "Zu viele Versuche",
+    body: "Aus Sicherheitsgründen ist die Anmeldung kurz gesperrt. Bitte versuch es in 15 Minuten noch einmal.",
+    cta: "Zurück zur Anmeldung",
+  },
   default: {
     title: "Link ungültig",
     body: "Dieser Anmelde-Link wurde bereits verwendet oder ist abgelaufen. Aus jedem Link kann sich nur einmal angemeldet werden — fordere einfach einen neuen an.",

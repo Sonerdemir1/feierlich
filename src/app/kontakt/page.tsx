@@ -6,7 +6,14 @@ export const metadata = { title: "Kontakt – einladi" };
 export default async function KontaktPage({ searchParams }: PageProps<"/kontakt">) {
   const sp = await searchParams;
   const success = sp.success === "1";
-  const error = sp.error === "missing-fields";
+  const error =
+    sp.error === "missing-fields"
+      ? "Bitte alle Felder ausfüllen."
+      : sp.error === "bad-email"
+        ? "Bitte prüfe deine E-Mail-Adresse."
+        : sp.error === "too-many"
+          ? "Zu viele Nachrichten in kurzer Zeit. Bitte versuch es später noch einmal."
+          : null;
 
   return (
     <>
@@ -32,7 +39,7 @@ export default async function KontaktPage({ searchParams }: PageProps<"/kontakt"
         )}
         {error && (
           <div style={{ border: "1px solid #C97E5E", background: "#F5E1DE", color: "#6B2F1A", padding: "12px 16px", fontSize: 13, marginBottom: 24 }}>
-            Bitte alle Felder ausfüllen.
+            {error}
           </div>
         )}
 

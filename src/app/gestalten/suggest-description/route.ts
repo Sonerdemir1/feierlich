@@ -1,3 +1,4 @@
+import { ipFrom } from "@/lib/rate-limit";
 import { aiTextConfigured, generateInvitationCopy } from "@/lib/ai-text";
 import { AiBudgetExceededError } from "@/lib/ai-budget-constants";
 import { TURKISH_CATEGORIES } from "@/lib/gallery-templates";
@@ -34,7 +35,7 @@ function isRateLimited(ip: string): boolean {
 export async function POST(request: Request) {
   if (!aiTextConfigured) return new Response("Text-Assistent ist nicht konfiguriert.", { status: 500 });
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = ipFrom(request.headers);
   if (isRateLimited(ip)) return new Response("Zu viele Anfragen.", { status: 429 });
 
   const body = await request.json().catch(() => null);

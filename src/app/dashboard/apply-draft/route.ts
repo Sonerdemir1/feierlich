@@ -8,6 +8,7 @@ import { WISHLIST_TYPES, defaultWishlistItems, type WishlistItemType } from "@/l
 import { WEDDING_PARTY_ROLES, defaultWeddingPartyMembers, type WeddingPartyRole } from "@/lib/wedding-party";
 import { defaultAgendaItems } from "@/lib/agenda";
 import { putObject } from "@/lib/storage";
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/uploads";
 import type { PhotoShape } from "@/lib/photo-shape";
 import { lookKeyFrom } from "@/lib/looks";
 
@@ -23,7 +24,10 @@ function parseDataUrl(dataUrl: string): { mimeType: string; bytes: Buffer } | nu
   const match = /^data:([a-zA-Z0-9/+.-]+);base64,(.+)$/.exec(dataUrl);
   if (!match) return null;
   const [, mimeType, base64] = match;
-  if (!mimeType.startsWith("image/")) return null;
+  // Nur echte Bildformate (kein SVG, das Skripte enthalten kann) und nicht
+  // groesser als ein normaler Foto-Upload.
+  if (!ALLOWED_IMAGE_TYPES.includes(mimeType)) return null;
+  if (base64.length * 0.75 > MAX_IMAGE_BYTES) return null;
   try {
     return { mimeType, bytes: Buffer.from(base64, "base64") };
   } catch {

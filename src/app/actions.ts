@@ -11,5 +11,6 @@ export async function setLocale(formData: FormData) {
   const jar = await cookies();
   jar.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 60 * 60 * 24 * 365 });
 
-  redirect(redirectTo);
+  // Nur Ziele auf der eigenen Seite.
+  redirect(/^\/(?![\/\\])/.test(redirectTo) ? redirectTo : "/");
 }

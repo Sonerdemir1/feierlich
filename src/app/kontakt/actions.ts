@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { sendEmail } from "@/lib/email";
+import { clientIp, rateLimited, HOUR } from "@/lib/rate-limit";
 
 const CONTACT_EMAIL = "info@sonerdemir.de";
 
@@ -17,6 +18,8 @@ export async function sendContactMessage(formData: FormData) {
   if (!name || !email || !message) {
     redirect("/kontakt?error=missing-fields");
   }
+  if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email)) redirect("/kontakt?error=bad-email");
+  if (rateLimited(`kontakt:${await clientIp()}`, 5, HOUR)) redirect("/kontakt?error=too-many");
 
   await sendEmail({
     to: CONTACT_EMAIL,

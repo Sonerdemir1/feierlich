@@ -1,6 +1,21 @@
 import type { NextConfig } from "next";
 
+// Fuer alle Seiten: nur verschluesselt (HSTS), keine Plugins, keine
+// umgebogene Basisadresse, Einbettung nur wie angegeben.
+const securityHeaders = (frame: "DENY" | "SAMEORIGIN") => [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: frame },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  {
+    key: "Content-Security-Policy",
+    value: `object-src 'none'; base-uri 'self'; frame-ancestors ${frame === "DENY" ? "'none'" : "'self'"}`,
+  },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Next.js' Server-Action-Default (1 MB) liegt weit unter unserem eigenen
   // Video-Limit (MAX_VIDEO_BYTES, src/lib/uploads.ts) — ohne dies scheitert
   // jeder Foto-/Video-Upload ueber uploadGalleryPhoto()/submitGuestbookEntry()
@@ -21,24 +36,14 @@ const nextConfig: NextConfig = {
       // weiterhin. Fix: die beiden Regeln schliessen sich jetzt per
       // Regex gegenseitig aus, jeder Pfad matcht nur noch genau eine.
       {
-        source: "/:path((?!e/|beispiel/vorschau).*)",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
+        source: "/:path((?!e/|beispiel/vorschau|uploads/).*)",
+        headers: securityHeaders("DENY"),
       },
       // Beispiel-Vorschau: laeuft im Handy auf der Startseite, darf deshalb
       // von der eigenen Seite eingebettet werden. Enthaelt nur Beispieldaten.
       {
         source: "/beispiel/vorschau",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
+        headers: securityHeaders("SAMEORIGIN"),
       },
       // Oeffentliche Event-Seite: die Haupt-Event-Seite im Dashboard
       // bettet sie in ein <iframe> als Live-Design-Vorschau ein —
@@ -47,12 +52,7 @@ const nextConfig: NextConfig = {
       // nicht per Clickjacking-Iframe einbetten.
       {
         source: "/e/:slug*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
+        headers: securityHeaders("SAMEORIGIN"),
       },
     ];
   },

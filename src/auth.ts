@@ -4,6 +4,7 @@ import Nodemailer from "next-auth/providers/nodemailer";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { Prisma } from "@/generated/prisma/client";
+import { ipFrom, rateLimited, HOUR } from "@/lib/rate-limit";
 
 // PrismaAdapter loescht beim Einloggen die alte Session, die zum Browser-
 // Cookie gehoert (Session-Rotation). Existiert diese DB-Zeile nicht mehr
@@ -35,7 +36,14 @@ const emailProvider = Nodemailer({
   // sendVerificationRequest below never touches the SMTP transport.
   server: "smtp://localhost:1025",
   from: process.env.EMAIL_FROM ?? "no-reply@einladi.local",
-  async sendVerificationRequest({ identifier, url }) {
+  async sendVerificationRequest({ identifier, url, request }) {
+    // Verhindert, dass jemand fremde Postfaecher mit Anmelde-Links flutet.
+    if (
+      rateLimited(`magic-mail:${identifier.toLowerCase()}`, 5, HOUR) ||
+      rateLimited(`magic-ip:${ipFrom(request.headers)}`, 20, HOUR)
+    ) {
+      throw new Error("Zu viele Anmelde-Links angefordert.");
+    }
     await sendEmail({
       to: identifier,
       subject: "Dein Anmelde-Link für einladi",

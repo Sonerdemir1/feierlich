@@ -1,17 +1,12 @@
 #!/bin/sh
 set -e
 
-# `db push` statt versionierter Migrationen: kein lokales Postgres zum
-# Erzeugen/Testen von Migrations-SQL verfuegbar gewesen, und vor dem
-# ersten echten Deploy gibt es noch keine Produktionsdaten zu schuetzen.
-# Spaeter, sobald eine stabile Postgres-Verbindung zum Entwickeln da ist,
-# sollte das auf `prisma migrate deploy` mit echter Migrationshistorie
-# umgestellt werden.
-#
-# Beides ist idempotent (der Seed nutzt durchgaengig upsert()), daher
-# unbedenklich bei jedem Container-Start erneut auszufuehren — kein
-# manueller DB-Schritt noetig, weder beim ersten Deploy noch danach.
-npx prisma db push --accept-data-loss
+# `db push` gleicht die Datenbank-Struktur an. Bewusst OHNE
+# --accept-data-loss: wuerde eine Aenderung Daten loeschen, bricht der Start ab
+# (die vorherige Version bleibt online), statt Daten zu verlieren.
+# Spaeter auf `prisma migrate deploy` mit Migrationshistorie umstellen.
+# Der Seed nutzt upsert() und darf bei jedem Start laufen.
+npx prisma db push
 npx prisma db seed
 
 exec npm run start

@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
+import { clientIp, rateLimited, MINUTE } from "@/lib/rate-limit";
 import { validateMediaFile, saveEventMedia, mediaKindFromMime } from "@/lib/uploads";
 import { aiTranslateConfigured, detectAndTranslate } from "@/lib/ai-translate";
 import { AI_CONSENT_TEXT_VERSION, revokeAiConsent } from "@/lib/ai-consent";
@@ -26,7 +28,24 @@ async function requireEventFeature(eventId: string, featureKey: string, redirect
   }
 }
 
+// Gaeste duerfen nur auf veroeffentlichten Seiten schreiben und lesen (der
+// Gastgeber auch vorher, zum Testen). Die Grenzen sind grosszuegig, weil im
+// Saal viele Gaeste denselben Internetanschluss teilen.
+async function isOpenForGuests(eventId: string): Promise<boolean> {
+  const event = await prisma.event.findUnique({ where: { id: eventId }, select: { status: true, ownerId: true } });
+  if (!event) return false;
+  if (event.status === "PUBLISHED") return true;
+  const session = await auth();
+  return session?.user?.id === event.ownerId;
+}
+
+async function requireGuestAccess(eventId: string, slug: string, action: string, maxPer10Min: number) {
+  const tooMany = rateLimited(`guest:${action}:${eventId}:${await clientIp()}`, maxPer10Min, 10 * MINUTE);
+  if (tooMany || !(await isOpenForGuests(eventId))) redirect(`/e/${slug}`);
+}
+
 export async function submitRsvp(eventId: string, slug: string, formData: FormData) {
+  await requireGuestAccess(eventId, slug, "rsvp", 60);
   const name = String(formData.get("name") ?? "").trim().slice(0, 80);
   if (!name) redirect(`/e/${slug}?rsvp=error`);
 
@@ -66,6 +85,7 @@ export async function submitRsvp(eventId: string, slug: string, formData: FormDa
 }
 
 export async function findSeat(eventId: string, slug: string, formData: FormData) {
+  await requireGuestAccess(eventId, slug, "seat", 200);
   await requireEventFeature(eventId, "seating", `/e/${slug}#sitzplatz`);
 
   const name = String(formData.get("seatName") ?? "").trim().slice(0, 80);
@@ -90,6 +110,7 @@ export async function findSeat(eventId: string, slug: string, formData: FormData
 }
 
 export async function uploadGalleryPhoto(eventId: string, slug: string, formData: FormData) {
+  await requireGuestAccess(eventId, slug, "upload", 300);
   await requireEventFeature(eventId, "gallery", `/e/${slug}#galerie`);
 
   const file = formData.get("file");
@@ -203,6 +224,9 @@ export async function addPhotoTag(mediaId: string, guestId: string): Promise<Pho
   const media = await prisma.media.findUnique({ where: { id: mediaId }, include: { event: true } });
   if (!media || !media.event) return { success: false, error: "Foto nicht gefunden." };
   const { slug } = media.event;
+  if (rateLimited(`guest:tag:${await clientIp()}`, 300, 10 * MINUTE) || !(await isOpenForGuests(media.event.id))) {
+    return { success: false, error: "Das ist gerade nicht möglich." };
+  }
 
   const guest = await prisma.guest.findUnique({ where: { id: guestId } });
   if (!guest || guest.eventId !== media.eventId) {
@@ -223,6 +247,9 @@ export async function removePhotoTag(mediaId: string, guestId: string): Promise<
   const media = await prisma.media.findUnique({ where: { id: mediaId }, include: { event: true } });
   if (!media || !media.event) return { success: false, error: "Foto nicht gefunden." };
   const { slug } = media.event;
+  if (rateLimited(`guest:tag:${await clientIp()}`, 300, 10 * MINUTE) || !(await isOpenForGuests(media.event.id))) {
+    return { success: false, error: "Das ist gerade nicht möglich." };
+  }
 
   try {
     await prisma.photoTag.delete({ where: { mediaId_guestId: { mediaId, guestId } } });
@@ -239,6 +266,13 @@ export async function removePhotoTag(mediaId: string, guestId: string): Promise<
 // passiert clientseitig in der Tagging-Komponente statt per serverseitiger
 // Suche mit Debounce.
 export async function getEventGuestsForTagging(eventId: string) {
+  // Die Gaesteliste ist persoenlich: nur bei offener Seite mit Foto-Galerie.
+  if (rateLimited(`guest:list:${await clientIp()}`, 300, 10 * MINUTE) || !(await isOpenForGuests(eventId))) return [];
+  const event = await prisma.event.findUnique({
+    where: { id: eventId },
+    select: { order: { select: { status: true, package: { select: { features: true } } } }, addOns: ADDONS_FOR_FEATURES },
+  });
+  if (!event || !eventHasFeature(event, "gallery")) return [];
   return prisma.guest.findMany({
     where: { eventId },
     select: { id: true, firstName: true, groupLabel: true },
@@ -247,6 +281,7 @@ export async function getEventGuestsForTagging(eventId: string) {
 }
 
 export async function submitGuestbookEntry(eventId: string, slug: string, formData: FormData) {
+  await requireGuestAccess(eventId, slug, "guestbook", 60);
   await requireEventFeature(eventId, "guestbook", `/e/${slug}#gaestebuch`);
 
   const authorName = String(formData.get("authorName") ?? "").trim().slice(0, 80);
@@ -294,6 +329,7 @@ export async function submitGuestbookEntry(eventId: string, slug: string, formDa
 // ModerationStatus noetig, Loeschen im Dashboard ist der einzige (und
 // ausreichende) Hebel, da nur der Organisator die Liste je zu sehen bekommt.
 export async function submitMusicRequest(eventId: string, slug: string, formData: FormData) {
+  await requireGuestAccess(eventId, slug, "music", 60);
   const guestName = String(formData.get("guestName") ?? "").trim().slice(0, 80);
   const song = String(formData.get("song") ?? "").trim().slice(0, 160);
   const artist = String(formData.get("artist") ?? "").trim().slice(0, 160);
@@ -312,6 +348,7 @@ export async function submitMusicRequest(eventId: string, slug: string, formData
 // (?g=<inviteToken>) — das Personal an der Tuer scannt das QR-Bild dieses
 // Links mit der normalen Handy-Kamera, landet hier, tippt einmal.
 export async function confirmCheckIn(eventId: string, slug: string, guestId: string) {
+  await requireGuestAccess(eventId, slug, "checkin", 300);
   const guest = await prisma.guest.findUnique({ where: { id: guestId } });
   if (!guest || guest.eventId !== eventId) redirect(`/e/${slug}`);
 
@@ -332,6 +369,7 @@ export async function confirmCheckIn(eventId: string, slug: string, guestId: str
 // Muster wie findSeat(), nur ueber den dedizierten CHECK_IN-QR-Code
 // erreichbar (?checkin=staff), nicht an isOwner gekoppelt.
 export async function checkInGuestByName(eventId: string, slug: string, formData: FormData) {
+  await requireGuestAccess(eventId, slug, "checkin", 300);
   const name = String(formData.get("checkinName") ?? "").trim().slice(0, 80);
   if (!name) redirect(`/e/${slug}?checkin=staff`);
 
