@@ -32,7 +32,7 @@ function edgePoints(polygon: string) {
   return polygon.slice("polygon(".length, -1).split(",").slice(2).join(" ").replaceAll("%", "");
 }
 
-export function CinematicEnvelope({ scene, children }: { scene: EnvelopeScene; children: ReactNode }) {
+export function CinematicEnvelope({ scene, children, onOpened }: { scene: EnvelopeScene; children: ReactNode; onOpened?: () => void }) {
   const [phase, setPhase] = useState<Phase>("closed");
   const [lit, setLit] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -61,6 +61,10 @@ export function CinematicEnvelope({ scene, children }: { scene: EnvelopeScene; c
   }, [phase]);
 
   const hasVideo = Boolean(scene.video);
+
+  useEffect(() => {
+    if (phase === "done") onOpened?.();
+  }, [phase, onOpened]);
 
   useEffect(() => {
     if (phase !== "playing" && phase !== "revealing") return;

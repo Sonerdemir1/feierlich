@@ -24,23 +24,7 @@ function Photo({ src }: { src: string }) {
 }
 
 // Drehendes Foto-Karussell in 3D. Finger oder Maus neigen die Buehne.
-export function Carousel({
-  badge,
-  title,
-  accent,
-  sub,
-  cta,
-  trust,
-  example,
-}: {
-  badge: string;
-  title: string;
-  accent: string;
-  sub: string;
-  cta: string;
-  trust: string;
-  example: string;
-}) {
+export function Carousel({ title, accent, sub, cta }: { title: string; accent: string; sub: string; cta: string }) {
   const reduced = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -57,11 +41,10 @@ export function Carousel({
 
   return (
     <section className={styles.hero} onPointerMove={tilt} onPointerLeave={() => { x.set(0); y.set(0); }}>
-      <span className={styles.badge}>{badge}</span>
-      <h1>
+      <h2>
         {title}
         <em>{accent}</em>
-      </h1>
+      </h2>
       <div className={styles.scene}>
         <motion.div className={styles.tilt} style={{ transform }}>
           <div className={styles.ring}>
@@ -77,10 +60,6 @@ export function Carousel({
       <Link href="/erstellen?ziel=fotos" className={styles.cta}>
         {cta} →
       </Link>
-      <p className={styles.trust}>{trust}</p>
-      <a href="#beispiel" className={styles.example}>
-        {example} ↓
-      </a>
     </section>
   );
 }
