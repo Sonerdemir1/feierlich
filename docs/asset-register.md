@@ -51,3 +51,9 @@ Item — ohne diese Liste ist das später nicht mehr nachvollziehbar.
 | `public/images/beispiel/gaeste-braut-tanzt.jpg` | "Glückliche Braut lacht und tanzt … (westend61)", https://app.envato.com/search/photos/4d098fec-63b3-4eb7-88aa-2fe849b777f5 , lizenziert für "einladi" | 2026-11-30 | Fotobänder Startseite, 600×900. |
 | `public/images/beispiel/gaeste-freunde.jpg` | "Drei Männer in Anzügen und Fliegen … (gstockstudio)", https://app.envato.com/search/photos/a9037891-5a01-4b45-b8f5-267c78e17792 , lizenziert für "einladi" | 2026-11-30 | Fotobänder Startseite, 600×900. |
 | `public/images/beispiel/gaeste-tanz.jpg` | "Hochzeitsfeier für frisch verheiratete Paare (Rawpixel)", https://app.envato.com/search/photos/36cd3305-da16-4e96-b323-ae53ee869f97 , lizenziert für "einladi" | 2026-11-30 | Fotobänder Startseite, 600×900. |
+
+**Lizenzprüfung 2026-12-01** (Envato Elements License, Stand 06.10.2026, Klauseln 12b/12c): Items dürfen nicht in
+Vorlagen/Werkzeugen oder in Anwendungen genutzt werden, in denen Endkunden selbst ein Produkt gestalten
+("on demand", "build it yourself"). Betrifft alle oben gelisteten Kunden-Vorlagenbilder, Siegel und
+Umschlag-Materialien sowie jede Musik. Zulässig bleibt die Nutzung auf der eigenen Website (z. B.
+`public/images/beispiel/`). Keine Envato-Musik für Kundenseiten.
