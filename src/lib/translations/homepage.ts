@@ -44,7 +44,7 @@ export const homepageCopy = {
         "Personen-Tagging, damit jeder seine eigenen Fotos wiederfindet",
       ],
     },
-    vorlagen: { heading: "Drei Looks für eure Seite", desc: "Wählt euren Umschlag, ladet euer Foto hoch und tragt eure Daten ein. Fertig ist eure eigene Seite." },
+    vorlagen: { heading: "Acht Looks für eure Seite", desc: "Wählt euren Umschlag, ladet euer Foto hoch und tragt eure Daten ein. Fertig ist eure eigene Seite." },
     editor: {
       eyebrow: "Editor",
       heading: "Gestalten in Echtzeit",
@@ -128,7 +128,7 @@ export const homepageCopy = {
         "Kişi etiketleme, herkes kendi fotoğraflarını kolayca bulsun",
       ],
     },
-    vorlagen: { heading: "Sayfanız için üç görünüm", desc: "Zarfınızı seçin, fotoğrafınızı yükleyin ve bilgilerinizi girin. Size özel sayfanız hazır." },
+    vorlagen: { heading: "Sayfanız için sekiz görünüm", desc: "Zarfınızı seçin, fotoğrafınızı yükleyin ve bilgilerinizi girin. Size özel sayfanız hazır." },
     editor: {
       eyebrow: "Editör",
       heading: "Gerçek zamanlı tasarım",

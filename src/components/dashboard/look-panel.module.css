@@ -1,6 +1,6 @@
 .panel { display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: var(--ink); }
 .panel p { margin: 0; color: var(--ink-soft); font-size: 12px; }
-.looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 360px; }
+.looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 400px; }
 .look {
   display: flex;
   flex-direction: column;

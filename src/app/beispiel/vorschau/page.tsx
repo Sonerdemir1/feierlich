@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LOOKS, lookKeyFrom } from "@/lib/looks";
 import { Preview } from "./Preview";
-import { SAMPLE, SAMPLE_NIGHT_PHOTO } from "../sample";
+import { samplePhotoFor } from "../sample";
 
 export const metadata: Metadata = { title: "Vorschau – einladi", robots: { index: false } };
 
@@ -9,6 +9,6 @@ export const metadata: Metadata = { title: "Vorschau – einladi", robots: { ind
 export default async function Page({ searchParams }: PageProps<"/beispiel/vorschau">) {
   const sp = await searchParams;
   const key = lookKeyFrom(sp.look) ?? "bordeaux";
-  const photoUrl = key === "nachtblau" ? SAMPLE_NIGHT_PHOTO : SAMPLE.photoUrl;
+  const photoUrl = samplePhotoFor(key);
   return <Preview veil={LOOKS[key].colors.background} photoUrl={photoUrl} />;
 }

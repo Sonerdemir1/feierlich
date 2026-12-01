@@ -685,7 +685,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           // Im Dashboard direkt die Seite zeigen, ohne Umschlag.
           lookHero
         ) : look ? (
-          <EnvelopeOpen background={look.envelope.background} accent={look.envelope.accent} primary={look.envelope.primary}>
+          <EnvelopeOpen look={lookKey ?? undefined} background={look.envelope.background} accent={look.envelope.accent} primary={look.envelope.primary}>
             {lookHero}
           </EnvelopeOpen>
         ) : envelopeImages ? (

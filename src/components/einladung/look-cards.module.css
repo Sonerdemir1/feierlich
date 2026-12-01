@@ -1,14 +1,17 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
   width: 100%;
-  max-width: 900px;
+  max-width: 1040px;
+  box-sizing: border-box;
   margin: 32px auto 0;
-  padding: 0;
+  padding: 0 16px;
   list-style: none;
 }
 .card {
+  height: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -31,11 +34,18 @@
 .card strong { font-size: 20px; }
 .card span { font-size: 14px; color: #6e6252; }
 .card em {
-  margin-top: 8px;
+  margin-top: auto;
   padding: 13px 22px;
   border-radius: 30px;
   background: #6e1f33;
   color: #fff;
   font-size: 14px;
   font-style: normal;
+}
+@media (max-width: 760px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .card { padding: 8px 8px 14px; border-radius: 18px; }
+  .card strong { font-size: 17px; }
+  .card span { font-size: 13px; }
+  .card em { padding: 12px 10px; font-size: 13px; line-height: 1.3; }
 }

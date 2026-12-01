@@ -57,3 +57,9 @@ Vorlagen/Werkzeugen oder in Anwendungen genutzt werden, in denen Endkunden selbs
 ("on demand", "build it yourself"). Betrifft alle oben gelisteten Kunden-Vorlagenbilder, Siegel und
 Umschlag-Materialien sowie jede Musik. Zulässig bleibt die Nutzung auf der eigenen Website (z. B.
 `public/images/beispiel/`). Keine Envato-Musik für Kundenseiten.
+
+## Umschläge der Looks Smaragd, Onyx, Rosé, Salbei, Perlweiß (2026-12-01)
+
+| Datei | Quelle | Datum | Verwendung |
+|---|---|---|---|
+| `public/assets/envelopes/{smaragd,onyx,rose,salbei,perle}{,-klein}.jpg` | KI-generiert (Canva `generate-image`, Konto des Nutzers, keine Canva-Bibliotheksinhalte). Canva AI Product Terms (Stand 2026-11-30): Ausgabe gehört dem Nutzer, Nutzung für rechtmäßige Zwecke auf eigenes Risiko, nicht exklusiv; Herkunfts-Metadaten nicht entfernen. | 2026-12-01 | Umschlagfoto (1080 px breit) und Auswahlbild (480 px) in `src/lib/looks.ts`. Originale in `~/Backups/einladi/umschlaege-neu/`, Canva-Design `DAHcfo6RLXo`. |

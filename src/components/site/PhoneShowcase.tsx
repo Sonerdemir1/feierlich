@@ -29,7 +29,7 @@ export function PhoneShowcase({ copy }: { copy: ShowcaseCopy }) {
         <iframe key={look} src={`/beispiel/vorschau?look=${look}`} title={copy.frame} loading="lazy" />
       </div>
       <div className={styles.actions}>
-        <Link href="/beispiel" className={styles.ghost}>
+        <Link href={`/beispiel?look=${look}`} className={styles.ghost}>
           ▶ {copy.envelope}
         </Link>
         <Link href={`/erstellen?look=${look}`} className={styles.primary}>

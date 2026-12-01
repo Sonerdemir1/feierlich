@@ -3,7 +3,7 @@ import { LookCards } from "@/components/einladung/LookCards";
 import { PhoneShowcase } from "@/components/site/PhoneShowcase";
 import "@/components/marketing/zera/zera.css";
 
-// Statt des Katalogs einzelner Karten waehlt das Paar einen von drei Looks
+// Statt des Katalogs einzelner Karten waehlt das Paar einen Look
 // und bekommt damit eine eigene Seite. Die alten Vorlagen bleiben in der
 // Datenbank und unter /gestalten/[id] erreichbar, werden aber nicht mehr
 // angeboten.
@@ -13,7 +13,7 @@ export function VorlagenGallery() {
       <SiteHeader back={{ href: "/", label: "Zur Startseite" }} />
 
       <div className="zc-full" style={{ paddingTop: "clamp(40px, 6vw, 72px)", paddingBottom: 72 }}>
-        <div className="zc-centered-head">
+        <div className="zc-centered-head" style={{ paddingInline: 20 }}>
           <span className="zc-eyebrow">Eure Einladung</span>
           <h1 className="zc-heading">Wählt euren Look</h1>
           <p className="zc-sub" style={{ margin: "0 auto" }}>

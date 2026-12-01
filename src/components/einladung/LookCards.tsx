@@ -2,8 +2,8 @@ import Link from "next/link";
 import { LOOKS, type LookKey } from "@/lib/looks";
 import styles from "./look-cards.module.css";
 
-// Auswahl der drei Looks (ersetzt den frueheren Katalog einzelner Karten).
-const TR_HINTS: Record<LookKey, string> = { bordeaux: "Kına ve Düğün için", creme: "Aydınlık ve klasik", nachtblau: "Asil ve şenlikli" };
+// Auswahl der Looks (ersetzt den frueheren Katalog einzelner Karten).
+const TR_HINTS: Record<LookKey, string> = { bordeaux: "Kına ve Düğün için", creme: "Aydınlık ve klasik", nachtblau: "Asil ve şenlikli", smaragd: "Yeşilin asaleti", onyx: "Siyah ve altın", rose: "Zarif ve romantik", salbei: "Doğal, açık hava kutlamaları için", perle: "Aydınlık, kabartmalı" };
 
 export function LookCards({ locale = "de" }: { locale?: "de" | "tr" }) {
   return (

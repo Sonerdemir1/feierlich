@@ -3,26 +3,14 @@
 import { useState, type ReactNode } from "react";
 import { envelopeMaterialFor } from "@/components/marketing/TemplateGallery";
 import { CinematicEnvelope, type EnvelopeScene } from "@/components/marketing/CinematicEnvelope";
+import { LOOKS, type LookKey } from "@/lib/looks";
 
-// Material-Familien, fuer die es schon ein Oeffnungs-Video gibt. Alle
-// anderen behalten die CSS-Animation unten. Neuer Look = Video + Startbild
-// nach public/assets/envelope-videos/ legen und hier eintragen.
+// Alte Vorlagen ohne gewaehlten Look: Material-Familien, fuer die es ein
+// Oeffnungs-Video gibt. Alle anderen behalten die CSS-Animation unten.
 const ENVELOPE_SCENES: Record<string, EnvelopeScene> = {
-  "/assets/envelope-materials/bordeaux-gold-real.jpg": {
-    video: "/assets/envelope-videos/bordeaux-rose.mp4",
-    poster: "/assets/envelope-videos/bordeaux-rose.jpg",
-    tone: "#2e0f14",
-  },
-  "/assets/envelope-materials/ivory-gold.jpg": {
-    video: "/assets/envelope-videos/creme-rose.mp4",
-    poster: "/assets/envelope-videos/creme-rose.jpg",
-    tone: "#6f624c",
-  },
-  "/assets/envelope-materials/navy-gold.jpg": {
-    video: "/assets/envelope-videos/nachtblau-rose.mp4",
-    poster: "/assets/envelope-videos/nachtblau-rose.jpg",
-    tone: "#070d1d",
-  },
+  "/assets/envelope-materials/bordeaux-gold-real.jpg": LOOKS.bordeaux.scene,
+  "/assets/envelope-materials/ivory-gold.jpg": LOOKS.creme.scene,
+  "/assets/envelope-materials/navy-gold.jpg": LOOKS.nachtblau.scene,
 };
 
 type EnvelopeOpenProps = {
@@ -34,14 +22,17 @@ type EnvelopeOpenProps = {
   // envelopeMaterialFor() in TemplateGallery.tsx). Faellt auf die reine
   // Farb-Heuristik zurueck, wenn eine Aufrufstelle sie (noch) nicht hat.
   category?: string;
+  // Gewaehlter Look der Paar-Seite: bestimmt den Umschlag direkt.
+  look?: LookKey;
   children: ReactNode;
 };
 
-// Gemeinsamer Einstieg fuer /gestalten und die Gaeste-Seite: gibt es zum
-// Material ein Video, laeuft die Video-Oeffnung, sonst die CSS-Animation.
+// Gemeinsamer Einstieg fuer /gestalten und die Gaeste-Seite: mit Look oder
+// passendem Material laeuft die bildschirmfuellende Oeffnung, sonst die
+// CSS-Animation.
 export function EnvelopeOpen(props: EnvelopeOpenProps) {
   const material = envelopeMaterialFor(props, props.category);
-  const scene = ENVELOPE_SCENES[material.photo];
+  const scene = props.look ? LOOKS[props.look].scene : ENVELOPE_SCENES[material.photo];
   return scene ? <CinematicEnvelope scene={scene}>{props.children}</CinematicEnvelope> : <CssEnvelope {...props} />;
 }
 

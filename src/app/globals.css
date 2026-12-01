@@ -4165,6 +4165,75 @@ footer a:hover {
   pointer-events: none;
   transition: opacity 0.75s ease-out;
 }
+/* Umschlag ohne Video: Foto fuellt die Flaeche wie object-fit: cover, die
+   Lasche (gleiches Foto, per clip-path beschnitten) klappt nach oben weg. */
+.cine-media { container-type: size; }
+.env-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: max(100cqw, 100cqh * 1536 / 2720);
+  height: max(100cqh, 100cqw * 2720 / 1536);
+  transform: translate(-50%, -50%);
+  perspective: 1600px;
+}
+.env-box img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.env-inside, .env-flap { position: absolute; inset: 0; display: block; }
+.env-inside { opacity: 0; box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.5); }
+.env-card {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 22%;
+  height: 52%;
+  border-radius: 6px;
+  background: linear-gradient(#fffaf0, #f1e6d0);
+  box-shadow: 0 0 0 1px #c9a45c inset, 0 0 0 10px #fbf4e6 inset, 0 0 0 11px #c9a45c inset, 0 0 60px rgba(255, 222, 160, 0.55);
+  transform: translateY(14%);
+}
+.env-inside svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.env-inside polyline {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.34);
+  stroke-width: 14px;
+  vector-effect: non-scaling-stroke;
+  filter: blur(5px);
+}
+.env-flap { transform-origin: 50% 0; will-change: transform; }
+.env-glow {
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 233, 180, 0.85) 0%, rgba(255, 214, 140, 0.25) 38%, transparent 68%);
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.cine-wrap.is-playing .env-inside, .cine-wrap.is-revealing .env-inside { opacity: 1; }
+.cine-wrap.is-playing .env-glow { animation: env-glow 0.7s ease-out forwards; }
+.cine-wrap.is-playing .env-flap, .cine-wrap.is-revealing .env-flap {
+  animation: env-flap 1.15s cubic-bezier(0.55, 0.05, 0.25, 1) 0.28s forwards;
+}
+.cine-wrap.is-playing .env-card, .cine-wrap.is-revealing .env-card {
+  transform: translateY(0) scale(1.04);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.65s;
+}
+.cine-wrap.is-playing .env-box, .cine-wrap.is-revealing .env-box {
+  transform: translate(-50%, -50%) scale(1.1);
+  transition: transform 1.4s cubic-bezier(0.45, 0, 0.55, 1) 0.4s;
+}
+@keyframes env-glow {
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+}
+@keyframes env-flap {
+  70% { opacity: 1; filter: brightness(0.72); }
+  100% { opacity: 0; filter: brightness(0.55); transform: rotateX(112deg); }
+}
+
 /* Im Handy-Rahmen von /gestalten bleibt der Umschlag innerhalb des Rahmens. */
 .studio-phone-screen .cine-stage {
   position: relative;

@@ -2,13 +2,18 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-// Umschlag-Oeffnung als vorproduziertes Hochkant-Video: Startbild →
+// Umschlag-Oeffnung, bildschirmfuellend. Mit Video: Startbild →
 // Antippen → Siegel bricht, Umschlag geht auf → warmes Licht → Karte.
 // Auf der Gaeste-Seite bildschirmfuellend, im Handy-Rahmen von /gestalten
 // auf den Rahmen begrenzt (reine CSS-Unterscheidung, siehe .cine-* in
 // globals.css).
-// tone: Flaeche neben dem Hochkant-Video auf breiten Bildschirmen.
-export type EnvelopeScene = { video: string; poster: string; tone: string };
+// Ohne Video: dasselbe Foto zweimal uebereinander, die obere Lasche (flap,
+// CSS-Polygon samt Siegel) klappt auf und gibt die Karte im Inneren frei.
+// tone: Flaeche neben dem Hochkant-Bild auf breiten Bildschirmen.
+export type EnvelopeScene = { poster: string; tone: string } & (
+  | { video: string }
+  | { video?: undefined; flap: string; opening: string; seal: string; inside: string }
+);
 
 // closed → playing → revealing (Licht blendet in die Karte ueber) → done
 type Phase = "closed" | "playing" | "revealing" | "done";
@@ -18,6 +23,14 @@ const LIGHT_LEAD_SECONDS = 0.45;
 const REVEAL_MS = 800;
 // Falls das Video haengt (schlechtes Netz), kommt die Karte trotzdem.
 const STALL_TIMEOUT_MS = 7000;
+// Programmierte Oeffnung: wann das Licht kommt und wann die Karte folgt.
+const FLAP_LIGHT_MS = 1150;
+const FLAP_MS = 1650;
+
+// Untere Kante der Oeffnung (alle Punkte nach den beiden oberen Ecken).
+function edgePoints(polygon: string) {
+  return polygon.slice("polygon(".length, -1).split(",").slice(2).join(" ").replaceAll("%", "");
+}
 
 export function CinematicEnvelope({ scene, children }: { scene: EnvelopeScene; children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>("closed");
@@ -47,14 +60,20 @@ export function CinematicEnvelope({ scene, children }: { scene: EnvelopeScene; c
     };
   }, [phase]);
 
+  const hasVideo = Boolean(scene.video);
+
   useEffect(() => {
     if (phase !== "playing" && phase !== "revealing") return;
     const timer = setTimeout(
       () => setPhase(phase === "playing" ? "revealing" : "done"),
-      phase === "playing" ? STALL_TIMEOUT_MS : REVEAL_MS,
+      phase === "playing" ? (hasVideo ? STALL_TIMEOUT_MS : FLAP_MS) : REVEAL_MS,
     );
-    return () => clearTimeout(timer);
-  }, [phase]);
+    const light = phase === "playing" && !hasVideo ? setTimeout(() => setLit(true), FLAP_LIGHT_MS) : undefined;
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(light);
+    };
+  }, [phase, hasVideo]);
 
   function open() {
     if (phase !== "closed") return;
@@ -63,6 +82,7 @@ export function CinematicEnvelope({ scene, children }: { scene: EnvelopeScene; c
       return;
     }
     setPhase("playing");
+    if (!hasVideo) return;
     // play() direkt im Klick — iOS erlaubt es nur innerhalb der Nutzergeste.
     videoRef.current?.play().catch(() => setPhase("done"));
   }
@@ -72,22 +92,46 @@ export function CinematicEnvelope({ scene, children }: { scene: EnvelopeScene; c
       {phase !== "done" && (
         <div className="cine-stage" style={{ background: scene.tone }}>
           <button type="button" className="cine-media" onClick={open} aria-label="Umschlag öffnen">
-            <video
-              ref={videoRef}
-              src={scene.video}
-              muted
-              playsInline
-              preload="auto"
-              onPlaying={() => setMoving(true)}
-              onTimeUpdate={(e) => {
-                const v = e.currentTarget;
-                if (v.duration - v.currentTime < LIGHT_LEAD_SECONDS) setLit(true);
-              }}
-              onEnded={() => setPhase("revealing")}
-              onError={() => setPhase((p) => (p === "playing" ? "done" : p))}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element -- Startbild deckungsgleich ueber dem Video */}
-            <img className={`cine-poster${moving ? " is-hidden" : ""}`} src={scene.poster} alt="" />
+            {scene.video === undefined ? (
+              <span className="env-box">
+                {/* eslint-disable-next-line @next/next/no-img-element -- Umschlagfoto, deckungsgleich mit der Lasche */}
+                <img src={scene.poster} alt="" />
+                <span className="env-inside" style={{ clipPath: scene.opening, background: scene.inside }}>
+                  <span className="env-card" />
+                  {/* Schatten entlang der Taschenkante, damit die Karte darin liegt */}
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <polyline points={edgePoints(scene.opening)} />
+                  </svg>
+                </span>
+                <span className="env-flap">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- dasselbe Foto, auf die Lasche beschnitten */}
+                  <img src={scene.poster} alt="" style={{ clipPath: scene.flap }} />
+                </span>
+                <span
+                  className="env-glow"
+                  style={{ left: scene.seal.split(" ")[0], top: scene.seal.split(" ")[1] }}
+                />
+              </span>
+            ) : (
+              <>
+                <video
+                  ref={videoRef}
+                  src={scene.video}
+                  muted
+                  playsInline
+                  preload="auto"
+                  onPlaying={() => setMoving(true)}
+                  onTimeUpdate={(e) => {
+                    const v = e.currentTarget;
+                    if (v.duration - v.currentTime < LIGHT_LEAD_SECONDS) setLit(true);
+                  }}
+                  onEnded={() => setPhase("revealing")}
+                  onError={() => setPhase((p) => (p === "playing" ? "done" : p))}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element -- Startbild deckungsgleich ueber dem Video */}
+                <img className={`cine-poster${moving ? " is-hidden" : ""}`} src={scene.poster} alt="" />
+              </>
+            )}
             {phase === "closed" && <span className="cine-hint">Zum Öffnen antippen</span>}
           </button>
           <span className={`cine-light${lit || phase === "revealing" ? " is-on" : ""}`} aria-hidden="true" />

@@ -3,19 +3,21 @@
 import { EnvelopeOpen } from "@/components/marketing/EnvelopeOpen";
 import Link from "next/link";
 import { CouplePage } from "@/components/einladung/CouplePage";
-import { SAMPLE } from "./sample";
+import { LOOKS, type LookKey } from "@/lib/looks";
+import { SAMPLE, samplePhotoFor } from "./sample";
 import styles from "./beispiel.module.css";
 
-export function BeispielClient() {
+export function BeispielClient({ look }: { look: LookKey }) {
+  const { envelope, colors } = LOOKS[look];
   return (
     <>
-      <EnvelopeOpen background="#6B1420" accent="#C9A227" primary="#6B1420">
-        <CouplePage data={SAMPLE} demo />
+      <EnvelopeOpen look={look} background={envelope.background} accent={envelope.accent} primary={envelope.primary}>
+        <CouplePage data={{ ...SAMPLE, photoUrl: samplePhotoFor(look) }} demo veil={colors.background} />
       </EnvelopeOpen>
       {/* Liegt unter dem Umschlag und erscheint, sobald er offen ist. */}
       <nav className={styles.bar} aria-label="Beispielseite">
         <Link href="/">← Startseite</Link>
-        <Link href="/erstellen" className={styles.go}>
+        <Link href={`/erstellen?look=${look}`} className={styles.go}>
           Eigene Seite erstellen
         </Link>
       </nav>

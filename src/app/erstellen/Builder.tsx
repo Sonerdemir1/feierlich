@@ -110,7 +110,7 @@ export function Builder({
         <button type="button" className={styles.back} onClick={() => setPreview(false)}>
           ← Zurück zum Bearbeiten
         </button>
-        <EnvelopeOpen key={look} background={colors.background} accent={colors.accent} primary={colors.primary}>
+        <EnvelopeOpen key={look} look={look} background={colors.background} accent={colors.accent} primary={colors.primary}>
           <CouplePage
             demo
             veil={LOOKS[look].colors.background}

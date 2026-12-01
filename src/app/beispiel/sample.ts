@@ -26,5 +26,7 @@ export const SAMPLE: CouplePageData = {
   rsvpDeadline: "1. Mai 2027",
 };
 
-// Zum Nachtblau-Look passt das Abendfoto.
-export const SAMPLE_NIGHT_PHOTO = "/images/beispiel/paar-abend.jpg";
+// Zu den dunklen Abend-Looks passt das Abendfoto.
+export function samplePhotoFor(look: string) {
+  return look === "nachtblau" || look === "onyx" ? "/images/beispiel/paar-abend.jpg" : SAMPLE.photoUrl;
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { lookKeyFrom } from "@/lib/looks";
 import { BeispielClient } from "./BeispielClient";
 
 export const metadata: Metadata = {
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function Page() {
-  return <BeispielClient />;
+export default async function Page({ searchParams }: { searchParams: Promise<{ look?: string }> }) {
+  const sp = await searchParams;
+  return <BeispielClient look={lookKeyFrom(sp.look) ?? "bordeaux"} />;
 }
