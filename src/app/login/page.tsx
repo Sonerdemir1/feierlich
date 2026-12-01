@@ -1,15 +1,9 @@
 import Link from "next/link";
-import { signIn } from "@/auth";
-import { loginWithPassword } from "./actions";
+import { loginWithPassword, requestLoginEmail } from "./actions";
 
 export const metadata = { title: "Anmelden – einladi" };
 
 export default function LoginPage() {
-  async function login(formData: FormData) {
-    "use server";
-    await signIn("nodemailer", { ...Object.fromEntries(formData), redirectTo: "/dashboard" });
-  }
-
   return (
     <main
       style={{
@@ -41,10 +35,10 @@ export default function LoginPage() {
           Anmelden
         </h1>
         <p style={{ fontSize: 13.5, color: "var(--ink-soft)", lineHeight: 1.6, marginBottom: 24 }}>
-          Gib deine E-Mail-Adresse ein — wir schicken dir einen Anmelde-Link, kein Passwort nötig. Danach bleibst du
-          auf diesem Gerät angemeldet, ohne dich jedes Mal neu einzuloggen.
+          Gib deine E-Mail-Adresse ein — wir schicken dir einen Anmeldecode und einen Link, kein Passwort nötig. Den Code
+          kannst du hier am Computer eintippen, auch wenn die E-Mail auf deinem Handy liegt.
         </p>
-        <form action={login} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <form action={requestLoginEmail} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <input
             type="email"
             name="email"
@@ -53,7 +47,7 @@ export default function LoginPage() {
             style={{ padding: "13px 14px", border: "1px solid #D8CBB5", background: "var(--ivory)", fontSize: 13.5 }}
           />
           <button type="submit" className="btn btn-primary" style={{ justifyContent: "center", padding: 14 }}>
-            Anmelde-Link senden
+            Code per E-Mail senden
           </button>
         </form>
 

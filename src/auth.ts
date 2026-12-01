@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { Prisma } from "@/generated/prisma/client";
 import { ipFrom, rateLimited, HOUR } from "@/lib/rate-limit";
+import { createLoginCode } from "@/lib/login-code";
 
 // PrismaAdapter loescht beim Einloggen die alte Session, die zum Browser-
 // Cookie gehoert (Session-Rotation). Existiert diese DB-Zeile nicht mehr
@@ -44,10 +45,21 @@ const emailProvider = Nodemailer({
     ) {
       throw new Error("Zu viele Anmelde-Links angefordert.");
     }
+    // Gleiche Mail, zwei Wege: Code zum Eintippen (z. B. am Laptop, wenn die
+    // Mail auf dem Handy liegt) oder Link zum Antippen auf demselben Gerät.
+    const code = await createLoginCode(identifier);
     await sendEmail({
       to: identifier,
-      subject: "Dein Anmelde-Link für einladi",
-      html: `<p>Klicke auf den Link, um dich anzumelden:</p><p><a href="${url}">${url}</a></p><p>Der Link ist 24 Stunden gültig. Wenn du diese Anmeldung nicht angefordert hast, kannst du diese E-Mail ignorieren.</p>`,
+      subject: `Dein Anmeldecode für einladi: ${code}`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:480px;color:#1a1410">
+<p style="font-size:16px">Dein Anmeldecode:</p>
+<p style="font-size:34px;font-weight:700;letter-spacing:8px;margin:8px 0 4px">${code}</p>
+<p style="font-size:14px;color:#555">Gib diesen Code auf der Anmeldeseite ein — zum Beispiel am Laptop. Er ist 15 Minuten gültig.</p>
+<hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
+<p style="font-size:14px">Oder du meldest dich direkt auf <strong>diesem Gerät</strong> an:</p>
+<p><a href="${url}" style="display:inline-block;background:#6e1f33;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-size:15px">Jetzt anmelden</a></p>
+<p style="font-size:12px;color:#777">Der Link ist 24 Stunden gültig und nur einmal verwendbar. Wenn du das nicht angefordert hast, ignoriere diese E-Mail — niemand kann sich ohne den Code oder Link anmelden. Gib den Code niemals an andere weiter.</p>
+</div>`,
     });
   },
 });

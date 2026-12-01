@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { CinematicEnvelope } from "@/components/marketing/CinematicEnvelope";
+import { LOOKS, type LookKey } from "@/lib/looks";
 import { CouplePage } from "@/components/einladung/CouplePage";
 import { SAMPLE } from "../sample";
 
 // Scrollt von selbst durch die Seite, bis jemand sie beruehrt.
-export function Preview({ veil, photoUrl }: { veil: string; photoUrl: string }) {
+export function Preview({ look, veil, photoUrl }: { look: LookKey; veil: string; photoUrl: string }) {
+  // Erst der geschlossene Umschlag zum Antippen, danach scrollt die Seite von selbst.
+  const [opened, setOpened] = useState(false);
   useEffect(() => {
     // Der Cookie-Hinweis gehoert nicht in das kleine Handy.
     const style = document.createElement("style");
-    style.textContent = "body > div:not(:has(main)) { display: none !important; } ::-webkit-scrollbar { display: none; }";
+    style.textContent = "body > div:not(:has(main)) { display: none !important; } ::-webkit-scrollbar { display: none; } .cine-skip { display: none !important; }";
     document.head.append(style);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => style.remove();
+    if (!opened || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => style.remove();
 
     let frame = 0;
     let last = 0;
@@ -40,7 +44,14 @@ export function Preview({ veil, photoUrl }: { veil: string; photoUrl: string }) 
       stop();
       style.remove();
     };
-  }, []);
+  }, [opened]);
 
-  return <CouplePage data={{ ...SAMPLE, photoUrl }} demo veil={veil} />;
+  return (
+    <CinematicEnvelope scene={LOOKS[look].scene} onOpened={() => {
+        setOpened(true);
+        window.parent?.postMessage({ type: "einladi-opened" }, window.location.origin);
+      }}>
+      <CouplePage data={{ ...SAMPLE, photoUrl }} demo veil={veil} />
+    </CinematicEnvelope>
+  );
 }

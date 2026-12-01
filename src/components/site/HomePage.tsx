@@ -6,7 +6,7 @@ import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { FilmStory } from "./FilmStory";
 import { Carousel, FlipIn, Marquee } from "./GalleryStage";
 import motionStyles from "./gallery.module.css";
-import { PhoneShowcase } from "./PhoneShowcase";
+import { HeroPhone } from "./HeroPhone";
 import styles from "./site.module.css";
 
 export type HomePageProps = {
@@ -34,6 +34,7 @@ const EXTRA = {
     trust: ["Kein Abo", "Gäste brauchen keine App"],
     once: "einmalig",
     hero: { title: "Hundert Blickwinkel.", accent: "Ein gemeinsames Album.", sub: "Eure Gäste laden Fotos und Videos direkt im Browser hoch. Ohne App.", cta: "Fotos & Videos sammeln" },
+    phoneHero: { badge: "Für Düğün, Kına und Hochzeit", title: "Eure Einladung.", accent: "Öffnet sich wie ein echter Umschlag.", sub: "Tippt rechts auf den Umschlag und probiert es selbst aus. Genau so erleben es eure Gäste, direkt auf dem Handy und ohne App.", cta: "Einladung erstellen", photos: "Nur Fotos sammeln", tap: "Tippt auf den Umschlag", replay: "Nochmal ansehen", look: "Look wählen", frame: "Beispiel einer fertigen Einladung" },
     example: "So sieht eure Seite aus",
     showcase: { title: "Das bekommen", accent: "eure Gäste.", text: "Eine eigene Seite mit eurem Foto, Countdown, Ort, Ablauf, Zusagen und Fotos. Wählt einen Look und seht ihn euch an.", envelope: "Mit Umschlag ansehen", create: "Diese Seite erstellen", frame: "Beispiel einer fertigen Einladung" },
     faqTitle: "Häufige Fragen",
@@ -73,6 +74,7 @@ const EXTRA = {
     trust: ["Abonelik yok", "Misafirlerin uygulamaya ihtiyacı yok"],
     once: "tek seferlik",
     hero: { title: "Yüzlerce bakış açısı.", accent: "Tek ortak albüm.", sub: "Misafirleriniz fotoğraf ve videoları doğrudan tarayıcıdan yükler. Uygulama gerekmez.", cta: "Fotoğraf ve video topla" },
+    phoneHero: { badge: "Düğün, Kına ve Nikâh için", title: "Davetiyeniz.", accent: "Gerçek bir zarf gibi açılır.", sub: "Sağdaki zarfa dokunun ve kendiniz deneyin. Misafirleriniz de tam olarak böyle görür, doğrudan telefonda ve uygulamasız.", cta: "Davetiye oluştur", photos: "Sadece fotoğraf topla", tap: "Zarfa dokunun", replay: "Tekrar izle", look: "Görünüm seç", frame: "Hazır davetiye örneği" },
     example: "Sayfanız nasıl görünecek",
     showcase: { title: "Misafirleriniz", accent: "bunu görecek.", text: "Fotoğrafınız, geri sayım, konum, program, katılım bildirimi ve fotoğraflarla size özel bir sayfa. Bir görünüm seçin.", envelope: "Zarfla birlikte izle", create: "Bu sayfayı oluştur", frame: "Hazır davetiye örneği" },
     faqTitle: "Sık sorulan sorular",
@@ -117,9 +119,9 @@ export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
   return (
     <div className={styles.page}>
       <SiteHeader locale={locale} />
-      <Carousel badge={x.badge} {...x.hero} trust={trustLine} example={x.example} />
+      <HeroPhone copy={x.phoneHero} trust={trustLine} />
+      <Carousel {...x.hero} />
       <Marquee />
-      <PhoneShowcase copy={x.showcase} />
       <FilmStory copy={x.film} />
 
       <section className={motionStyles.band}>

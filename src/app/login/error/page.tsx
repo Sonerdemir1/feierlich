@@ -13,8 +13,8 @@ const CONTENT: Record<string, { title: string; body: string; cta: string }> = {
   },
   default: {
     title: "Link ungültig",
-    body: "Dieser Anmelde-Link wurde bereits verwendet oder ist abgelaufen. Aus jedem Link kann sich nur einmal angemeldet werden — fordere einfach einen neuen an.",
-    cta: "Neuen Anmelde-Link anfordern",
+    body: "Dieser Anmelde-Link wurde bereits verwendet oder ist abgelaufen. Ein Link funktioniert nur einmal. Fordere einfach einen neuen Code an — der funktioniert auch am Computer.",
+    cta: "Neuen Code anfordern",
   },
 };
 
