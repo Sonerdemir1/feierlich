@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CheckoutConsent } from "@/components/legal/CheckoutConsent";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -54,8 +55,9 @@ function DownloadOrBuyButton({
   }
   return (
     <form action={startWeddingPortraitDownloadCheckout.bind(null, eventId, attemptId)}>
+      <CheckoutConsent />
       <button type="submit" className="btn btn-ghost" style={btnStyle}>
-        Hochauflösend kaufen — {eur.format(WEDDING_PORTRAIT_DOWNLOAD_PRICE_CENTS / 100)}
+        Zahlungspflichtig bestellen — {eur.format(WEDDING_PORTRAIT_DOWNLOAD_PRICE_CENTS / 100)}
       </button>
     </form>
   );

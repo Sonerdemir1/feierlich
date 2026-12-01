@@ -50,6 +50,10 @@ export async function startCheckout(eventId: string, formData: FormData) {
     redirect(`/dashboard/events/${eventId}/billing`);
   }
 
+  if (formData.get("withdrawalConsent") !== "on") {
+    redirect(`/dashboard/events/${eventId}/billing?error=consent-required`);
+  }
+
   const discountInput = String(formData.get("discountCode") ?? "");
   const discountResult = await applyDiscount(discountInput, pkg.priceCents);
   if (!discountResult) {

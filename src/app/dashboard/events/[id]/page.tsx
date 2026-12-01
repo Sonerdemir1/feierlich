@@ -1,3 +1,4 @@
+import { CheckoutConsent } from "@/components/legal/CheckoutConsent";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
@@ -103,6 +104,7 @@ const uploadErrorLabel: Record<string, string> = {
   "ai-design-failed": "KI-Design ist fehlgeschlagen. Bitte später erneut versuchen.",
   "stripe-not-configured": "Zahlungen sind noch nicht eingerichtet. Bitte später erneut versuchen.",
   "addon-cancelled": "Zahlung abgebrochen. Du kannst es jederzeit erneut versuchen.",
+  "consent-required": "Bitte setzt vor dem Bestellen das Häkchen.",
   "payment-required": "Bitte zuerst das Einladungs-Paket bezahlen, bevor das Event veröffentlicht werden kann.",
   "slug-invalid": "Der Link muss mindestens 3 Zeichen haben (Buchstaben, Zahlen, Bindestriche).",
   "slug-taken": "Dieser Link ist schon vergeben — bitte einen anderen wählen.",
@@ -437,8 +439,9 @@ export default async function EventDetailPage({
                 {photoAddOn && (
                   <form action={startAddOnCheckout.bind(null, event.id)}>
                     <input type="hidden" name="addOnKey" value={photoAddOn.key} />
+                    <CheckoutConsent />
                     <button type="submit" className="btn btn-primary">
-                      Nur Fotos: {new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(photoAddOn.priceCents / 100)}
+                      Zahlungspflichtig bestellen: Nur Fotos {new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(photoAddOn.priceCents / 100)}
                     </button>
                   </form>
                 )}
@@ -766,8 +769,9 @@ export default async function EventDetailPage({
                 </p>
                 <form action={startAddOnCheckout.bind(null, event.id)}>
                   <input type="hidden" name="addOnKey" value={AI_DESIGN_ADDON_KEY} />
+                  <CheckoutConsent />
                   <button type="submit" className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 12.5 }}>
-                    KI-Design aktivieren
+                    Zahlungspflichtig bestellen
                   </button>
                 </form>
               </>
@@ -892,8 +896,9 @@ export default async function EventDetailPage({
                   ) : (
                     <form action={startAddOnCheckout.bind(null, event.id)}>
                       <input type="hidden" name="addOnKey" value={addOn.key} />
+                      <CheckoutConsent />
                       <button type="submit" className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 12.5 }}>
-                        Kaufen
+                        Zahlungspflichtig bestellen
                       </button>
                     </form>
                   )}

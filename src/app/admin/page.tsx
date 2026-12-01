@@ -1,3 +1,4 @@
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
 function Tile({ label, value }: { label: string; value: string }) {
@@ -10,6 +11,16 @@ function Tile({ label, value }: { label: string; value: string }) {
 }
 
 export default async function AdminOverviewPage() {
+  // Eingegangene Widerrufe (siehe vertrag-widerrufen/actions.ts) — gesetzliche
+  // Fristen: Erstattung binnen 14 Tagen.
+  const session = await auth();
+  const withdrawals = session?.user
+    ? await prisma.notification.findMany({
+        where: { userId: session.user.id, type: "WITHDRAWAL" },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      })
+    : [];
   const [customers, events, publishedEvents, pendingMedia, templates] = await Promise.all([
     prisma.user.count({ where: { role: "CUSTOMER" } }),
     prisma.event.count(),
@@ -30,6 +41,14 @@ export default async function AdminOverviewPage() {
         <Tile label="Aktive Templates" value={String(templates)} />
         <Tile label="Wartet auf Moderation" value={String(pendingMedia)} />
       </div>
+
+      <h2 style={{ fontSize: 18, fontWeight: 600, color: "var(--ink)", margin: "36px 0 12px" }}>Widerrufe</h2>
+      {withdrawals.length === 0 && <p style={{ fontSize: 13.5, color: "var(--ink-soft)" }}>Keine Widerrufe eingegangen.</p>}
+      {withdrawals.map((w) => (
+        <div key={w.id} style={{ border: "1px solid var(--line)", background: "var(--ivory-2)", padding: "14px 18px", marginBottom: 10, fontSize: 13.5, whiteSpace: "pre-wrap", overflowWrap: "break-word" }}>
+          {w.body}
+        </div>
+      ))}
     </div>
   );
 }

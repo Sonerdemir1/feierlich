@@ -361,6 +361,7 @@ export async function startAddOnCheckout(eventId: string, formData: FormData) {
   });
 
   if (eventAddOn.status === "PAID") redirect(`/dashboard/events/${eventId}`);
+  if (formData.get("withdrawalConsent") !== "on") redirect(`/dashboard/events/${eventId}?error=consent-required`);
 
   // ADMIN-Testkonten (siehe publishEvent) sollen Zusatzpakete freischalten
   // koennen, ohne echtes Geld ueber Stripe zu bewegen — sonst gibt es

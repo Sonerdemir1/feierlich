@@ -5,8 +5,8 @@ import { MobileMenu } from "./MobileMenu";
 import styles from "./site.module.css";
 
 const COPY = {
-  de: { looks: "Looks", prices: "Preise", faq: "Fragen", menu: "Menü", home: "Startseite", login: "Anmelden", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz" },
-  tr: { looks: "Görünümler", prices: "Fiyatlar", faq: "Sorular", menu: "Menü", home: "Ana sayfa", login: "Giriş", contact: "İletişim", imprint: "Künye", privacy: "Gizlilik" },
+  de: { looks: "Looks", prices: "Preise", faq: "Fragen", menu: "Menü", home: "Startseite", login: "Anmelden", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", terms: "AGB", withdrawal: "Widerrufsbelehrung", withdraw: "Vertrag widerrufen" },
+  tr: { looks: "Görünümler", prices: "Fiyatlar", faq: "Sorular", menu: "Menü", home: "Ana sayfa", login: "Giriş", contact: "İletişim", imprint: "Künye", privacy: "Gizlilik", terms: "Genel şartlar", withdrawal: "Cayma bilgisi", withdraw: "Vertrag widerrufen" },
 } as const;
 
 // Gemeinsamer Kopf aller oeffentlichen Seiten. Sprachumschalter nur dort,
@@ -58,7 +58,12 @@ export function SiteFooter({ locale, tagline }: { locale?: Locale; tagline?: str
         <Link href="/kontakt">{t.contact}</Link>
         <Link href="/impressum">{t.imprint}</Link>
         <Link href="/datenschutz">{t.privacy}</Link>
+        <Link href="/agb">{t.terms}</Link>
+        <Link href="/widerruf">{t.withdrawal}</Link>
       </nav>
+      <Link href="/vertrag-widerrufen" className="btn btn-ghost">
+        {t.withdraw}
+      </Link>
     </footer>
   );
 }

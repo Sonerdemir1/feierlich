@@ -102,7 +102,7 @@ export async function generateWeddingPortrait(eventId: string, formData: FormDat
 // ohne echten Stripe-Aufruf (siehe dortiger Kommentar), sonst echte
 // Checkout-Session mit `kind: "weddingPortraitDownload"` fuer den
 // gemeinsamen Webhook-/Success-Seiten-Dispatcher.
-export async function startWeddingPortraitDownloadCheckout(eventId: string, attemptId: string) {
+export async function startWeddingPortraitDownloadCheckout(eventId: string, attemptId: string, formData: FormData) {
   const { session, event } = await requireOwnedEvent(eventId);
 
   const attempt = await prisma.weddingPortraitAttempt.findUnique({ where: { id: attemptId } });
@@ -119,6 +119,8 @@ export async function startWeddingPortraitDownloadCheckout(eventId: string, atte
   if (download.status === "PAID") {
     redirect(`/dashboard/events/${eventId}/wedding-portrait`);
   }
+
+  if (formData.get("withdrawalConsent") !== "on") redirect(`/dashboard/events/${eventId}/wedding-portrait`);
 
   if (session.user!.role === "ADMIN") {
     await markWeddingPortraitDownloadPaid(download.id, "test-admin-bypass");

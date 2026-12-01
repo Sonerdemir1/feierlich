@@ -1,0 +1,18 @@
+.page { min-height: 70vh; padding: 40px 24px 80px; background: var(--ivory); }
+.text { max-width: 680px; margin: 0 auto; font-size: 14.5px; line-height: 1.75; color: var(--ink); overflow-wrap: break-word; }
+.text h1 { margin: 0 0 24px; font-family: var(--font-display); font-size: clamp(26px, 7vw, 32px); font-weight: 700; line-height: 1.2; }
+.text h2 { margin: 30px 0 10px; font-size: 16px; font-weight: 600; }
+.text p, .text ul, .text ol { margin: 0 0 12px; }
+.text ul, .text ol { padding-left: 20px; }
+.text a { color: var(--terracotta-dark); }
+
+.form { display: flex; flex-direction: column; gap: 16px; }
+.form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-soft); }
+.form input, .form textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); }
+.summary { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; white-space: pre-wrap; }
+.error { padding: 12px 16px; border: 1px solid #c97e5e; border-radius: 10px; background: #f5e1de; color: #6b2f1a; font-size: 13px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.consent { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.6; color: var(--ink-soft); text-align: left; }
+.consent input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+.consent a { color: var(--terracotta-dark); text-decoration: underline; }

@@ -23,7 +23,7 @@ export default function DatenschutzPage() {
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "clamp(26px, 7vw, 32px)", color: "var(--ink)", marginBottom: 8 }}>
           Datenschutzerklärung
         </h1>
-        <p style={{ fontSize: 13, color: "var(--ink-faint)", marginBottom: 32 }}>Stand: September 2026</p>
+        <p style={{ fontSize: 13, color: "var(--ink-faint)", marginBottom: 32 }}>Stand: Dezember 2026</p>
 
         <Section title="Verantwortlicher">
           <p>
@@ -105,6 +105,30 @@ export default function DatenschutzPage() {
             <br />
             Die Einwilligung kann jederzeit über den Widerruf-Link, der direkt nach dem Hochladen angezeigt wird,
             zurückgezogen werden.
+          </p>
+        </Section>
+
+        <Section title="Hintergrund freistellen (optional)">
+          <p>
+            Wenn ihr beim Titelbild „Hintergrund entfernen“ nutzt, wird dieses Foto an den Dienst remove.bg
+            übermittelt und dort verarbeitet. Das passiert nur, wenn ihr die Funktion selbst auslöst.
+          </p>
+        </Section>
+
+        <Section title="Kontakt, Widerruf und Schutz vor Missbrauch">
+          <p>
+            Angaben aus dem Kontaktformular und aus der Widerrufsfunktion verwenden wir, um euer Anliegen zu
+            bearbeiten (Art. 6 Abs. 1 lit. b und c DSGVO). Widerrufe bewahren wir im Rahmen der gesetzlichen
+            Aufbewahrungsfristen auf. Zum Schutz vor Angriffen zählen wir Anfragen je IP-Adresse kurzzeitig im
+            Arbeitsspeicher (Art. 6 Abs. 1 lit. f DSGVO); diese Zähler werden nicht dauerhaft gespeichert.
+          </p>
+        </Section>
+
+        <Section title="Speicherdauer">
+          <p>
+            Eventseiten und die dort gesammelten Inhalte speichern wir mindestens zwölf Monate nach dem Eventdatum
+            und danach, bis ihr die Löschung verlangt oder wir sie nach Ankündigung löschen. Rechnungs- und
+            Zahlungsdaten bewahren wir nach den gesetzlichen Fristen auf.
           </p>
         </Section>
 

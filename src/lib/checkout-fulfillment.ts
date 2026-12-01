@@ -1,6 +1,7 @@
 import { prisma } from "./prisma";
 import { sendEmail } from "./email";
 import { PHOTO_ADDON_FEATURES, PHOTO_ADDON_KEY } from "./event-features";
+import { sendPurchaseConfirmation } from "./purchase-confirmation";
 
 // Idempotente Erfuellung nach erfolgreicher Stripe-Zahlung — wird sowohl
 // vom Webhook (src/app/api/webhooks/stripe/route.ts, greift auch wenn der
@@ -38,6 +39,8 @@ export async function markOrderPaid(orderId: string, paymentIntentId: string | n
       });
     }
   });
+
+  await sendPurchaseConfirmation({ eventId: order.eventId, userId: order.userId, item: "Einladungs-Paket", amountCents: order.amountCents, paymentIntentId });
 }
 
 export async function markEventAddOnPaid(eventAddOnId: string, paymentIntentId: string | null) {
@@ -48,6 +51,8 @@ export async function markEventAddOnPaid(eventAddOnId: string, paymentIntentId: 
     where: { id: eventAddOnId },
     data: { status: "PAID", stripePaymentIntentId: paymentIntentId },
   });
+
+  await sendPurchaseConfirmation({ eventId: row.eventId, item: "Zusatzpaket", amountCents: row.amountCents, paymentIntentId });
 
   // Die gekauften Bereiche sofort einschalten — beim Anlegen des Events
   // wurden sie ohne Bezahlung ausgeschaltet gespeichert.
@@ -72,6 +77,8 @@ export async function markWeddingPortraitDownloadPaid(downloadId: string, paymen
     where: { id: downloadId },
     data: { status: "PAID", stripePaymentIntentId: paymentIntentId },
   });
+
+  await sendPurchaseConfirmation({ eventId: row.eventId, item: "Download Hochzeitsporträt", amountCents: row.amountCents, paymentIntentId });
 }
 
 // Gegenstueck zu den vier markXPaid()-Funktionen fuer den Fall, dass eine
@@ -118,6 +125,13 @@ export async function markPrintOrderPaid(printOrderId: string, paymentIntentId: 
   await prisma.printOrder.update({
     where: { id: printOrderId },
     data: { status: "PAID", stripePaymentIntentId: paymentIntentId },
+  });
+
+  await sendPurchaseConfirmation({
+    eventId: row.eventId,
+    item: `Druckauftrag ${row.size} × ${row.quantity}`,
+    amountCents: row.priceCents,
+    paymentIntentId,
   });
 
   const notifyEmail = process.env.PRINT_ORDER_NOTIFY_EMAIL;

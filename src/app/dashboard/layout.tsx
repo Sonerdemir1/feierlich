@@ -66,6 +66,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </header>
       <main className="dash" style={{ maxWidth: 960, margin: "0 auto", padding: "40px 28px" }}>{children}</main>
+      <footer style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 18, padding: "24px 20px 40px", borderTop: "1px solid var(--line)", fontSize: 13 }}>
+        <Link href="/impressum">Impressum</Link>
+        <Link href="/datenschutz">Datenschutz</Link>
+        <Link href="/agb">AGB</Link>
+        <Link href="/widerruf">Widerrufsbelehrung</Link>
+        <Link href="/vertrag-widerrufen" style={{ fontWeight: 600, textDecoration: "underline" }}>Vertrag widerrufen</Link>
+      </footer>
     </div>
   );
 }

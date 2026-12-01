@@ -4,6 +4,7 @@ import { packageSlug } from "@/lib/packages";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { startCheckout } from "./actions";
+import { CheckoutConsent } from "@/components/legal/CheckoutConsent";
 
 const statusLabel: Record<string, string> = {
   PENDING: "Ausstehend",
@@ -73,6 +74,11 @@ export default async function BillingPage({
           Rabattcode ungültig oder abgelaufen.
         </div>
       )}
+      {errorKey === "consent-required" && (
+        <div style={{ border: "1px solid #C97E5E", background: "#F5E1DE", color: "#6B2F1A", padding: "12px 16px", fontSize: 13, marginBottom: 24 }}>
+          Bitte setzt vor dem Bestellen das Häkchen.
+        </div>
+      )}
       {free && (
         <div style={{ border: "1px solid var(--sage)", background: "#EEF2E8", color: "#3E4A2E", padding: "12px 16px", fontSize: 13, marginBottom: 24 }}>
           Kostenlos freigeschaltet — viel Freude mit eurer Einladung!
@@ -127,13 +133,14 @@ export default async function BillingPage({
                     style={{ padding: "8px 10px", border: "1px solid var(--line)", background: "var(--ivory-2)", fontSize: 12 }}
                   />
                 )}
+                {!isCurrent && <CheckoutConsent />}
                 <button
                   type="submit"
                   className={isCurrent ? "btn btn-ghost" : "btn btn-primary"}
                   disabled={isCurrent}
                   style={{ padding: "13px 16px", fontSize: 13, width: "100%" }}
                 >
-                  {isCurrent ? "Aktuelles Paket" : "Jetzt buchen"}
+                  {isCurrent ? "Aktuelles Paket" : "Zahlungspflichtig bestellen"}
                 </button>
               </form>
             </div>
