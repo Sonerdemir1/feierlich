@@ -25,6 +25,7 @@
   aspect-ratio: 4 / 5;
   margin: calc(min(46vw, 320px) * -0.625) 0 0 calc(min(46vw, 320px) * -0.5);
   object-fit: cover;
+  object-position: center 30%;
   border: 6px solid #f7efe2;
   border-radius: 14px;
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);

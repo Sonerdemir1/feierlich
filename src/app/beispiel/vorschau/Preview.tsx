@@ -5,7 +5,7 @@ import { CouplePage } from "@/components/einladung/CouplePage";
 import { SAMPLE } from "../sample";
 
 // Scrollt von selbst durch die Seite, bis jemand sie beruehrt.
-export function Preview({ veil }: { veil: string }) {
+export function Preview({ veil, photoUrl }: { veil: string; photoUrl: string }) {
   useEffect(() => {
     // Der Cookie-Hinweis gehoert nicht in das kleine Handy.
     const style = document.createElement("style");
@@ -42,5 +42,5 @@ export function Preview({ veil }: { veil: string }) {
     };
   }, []);
 
-  return <CouplePage data={SAMPLE} demo veil={veil} />;
+  return <CouplePage data={{ ...SAMPLE, photoUrl }} demo veil={veil} />;
 }

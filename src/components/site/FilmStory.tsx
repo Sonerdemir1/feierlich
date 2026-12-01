@@ -18,12 +18,12 @@ export type FilmCopy = {
 // Fotos fliegen aus der Tiefe auf die Kamera zu. x/y in % der Buehne,
 // from = Scroll-Position, an der das Foto startet.
 const FLYERS = [
-  { src: "toast", x: -30, y: -26, from: 0.44, tilt: -8 },
-  { src: "dancing", x: 32, y: -16, from: 0.47, tilt: 7 },
-  { src: "selfie", x: -26, y: 22, from: 0.5, tilt: 5 },
-  { src: "confetti", x: 28, y: 26, from: 0.53, tilt: -6 },
-  { src: "grouphug", x: -34, y: -2, from: 0.56, tilt: 9 },
-  { src: "cheers", x: 30, y: -32, from: 0.59, tilt: -5 },
+  { src: "gaeste-wunderkerzen", x: -30, y: -26, from: 0.44, tilt: -8 },
+  { src: "gaeste-tanz", x: 32, y: -16, from: 0.47, tilt: 7 },
+  { src: "gaeste-braut-tanzt", x: -26, y: 22, from: 0.5, tilt: 5 },
+  { src: "paar-tag", x: 28, y: 26, from: 0.53, tilt: -6 },
+  { src: "gaeste-freunde", x: -34, y: -2, from: 0.56, tilt: 9 },
+  { src: "paar-abend", x: 30, y: -32, from: 0.59, tilt: -5 },
 ];
 
 // Linear zwischen Stuetzstellen, ausserhalb festgehalten.
@@ -47,7 +47,7 @@ function Flyer({ progress, photo }: { progress: MotionValue<number>; photo: (typ
   const opacity = useStops(progress, span, [0, 1, 1, 0]);
   const transform = useTransform(z, (v) => `translate3d(${photo.x}vw, ${photo.y}svh, ${v}px) rotate(${photo.tilt}deg)`);
   return (
-    <motion.img className={styles.flyer} src={`/images/marketing/${photo.src}.jpg`} alt="" style={{ transform, opacity }} />
+    <motion.img className={styles.flyer} src={`/images/beispiel/${photo.src}.jpg`} alt="" style={{ transform, opacity }} />
   );
 }
 

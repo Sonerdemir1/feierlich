@@ -13,13 +13,25 @@
   background-size: cover;
   background-position: center 30%;
 }
-.backdrop::after {
-  content: "";
+/* Oben bleibt das Foto hell, unten wird es dunkel fuer die Namen. Beim
+   Scrollen blendet der gleichmaessige Schleier ein (Lesbarkeit der Abschnitte). */
+.shadeHero,
+.shadeRead {
   position: absolute;
   inset: 0;
+}
+.shadeHero {
   background: linear-gradient(
-    color-mix(in srgb, var(--look-veil, #18090c) 68%, transparent),
-    color-mix(in srgb, var(--look-veil, #18090c) 84%, transparent)
+    transparent 34%,
+    color-mix(in srgb, var(--look-veil, #18090c) 55%, transparent) 54%,
+    color-mix(in srgb, var(--look-veil, #18090c) 88%, transparent) 72%,
+    var(--look-veil, #18090c)
+  );
+}
+.shadeRead {
+  background: linear-gradient(
+    color-mix(in srgb, var(--look-veil, #18090c) 72%, transparent),
+    color-mix(in srgb, var(--look-veil, #18090c) 86%, transparent)
   );
 }
 .hero,
@@ -35,24 +47,28 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
+  /* Platz fuer den Scroll-Hinweis und Leisten am unteren Rand. */
+  padding-bottom: 112px;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
 }
 .intro {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.9;
+  font-size: 13px;
+  line-height: 1.7;
   letter-spacing: 0.2em;
+  text-wrap: balance;
   text-transform: uppercase;
 }
 .names {
   display: flex;
   flex-direction: column;
-  margin: 10px 0;
-  font-size: clamp(56px, 17vw, 82px);
+  margin: 2px 0;
+  font-size: clamp(48px, 14vw, 68px);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1.05;
 }
 .amp {
   color: #d9b26a;
@@ -73,7 +89,7 @@
 }
 .scrollHint {
   position: absolute;
-  bottom: 28px;
+  bottom: 78px;
   font-size: 12px;
   letter-spacing: 0.24em;
   text-transform: uppercase;

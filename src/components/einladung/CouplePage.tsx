@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { CameraSection } from "@/components/invitation-sections/CameraSection";
 import { script, serif } from "./fonts";
 import styles from "./couple-page.module.css";
@@ -70,12 +71,23 @@ export function Countdown({ startsAt }: { startsAt: string }) {
 
 // Fixiertes Hintergrundbild. Ohne eigenes Foto bleibt es bei der Look-Farbe.
 export function CoupleBackdrop({ photoUrl, className = "" }: { photoUrl?: string; className?: string }) {
+  // 0 ganz oben, 1 nach gut zwei Dritteln der ersten Bildschirmhoehe. Bewusst
+  // als Funktion (siehe FilmStory): so bleiben die Werte sicher begrenzt.
+  const { scrollY } = useScroll();
+  const read = useTransform(() => {
+    const y = scrollY.get();
+    return typeof window === "undefined" ? 0 : Math.min(Math.max(y / (window.innerHeight * 0.7), 0), 1);
+  });
+  const hero = useTransform(() => 1 - read.get());
   return (
     <div
       className={`${styles.backdrop} ${className}`}
       style={photoUrl ? { backgroundImage: `url(${JSON.stringify(photoUrl)})` } : undefined}
       aria-hidden="true"
-    />
+    >
+      <motion.span className={styles.shadeHero} style={{ opacity: hero }} />
+      <motion.span className={styles.shadeRead} style={{ opacity: read }} />
+    </div>
   );
 }
 

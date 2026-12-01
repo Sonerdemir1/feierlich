@@ -1,7 +1,8 @@
 import type { CouplePageData } from "@/components/einladung/CouplePage";
 
 export const SAMPLE: CouplePageData = {
-  photoUrl: "/images/marketing/confetti.jpg",
+  // Beispielfotos aus Envato Elements (siehe docs/asset-register.md).
+  photoUrl: "/images/beispiel/paar-tag.jpg",
   intro: "Wir möchten den schönsten Tag unseres Lebens mit euch feiern",
   nameOne: "Elif",
   nameTwo: "Jonas",
@@ -24,3 +25,6 @@ export const SAMPLE: CouplePageData = {
   ],
   rsvpDeadline: "1. Mai 2027",
 };
+
+// Zum Nachtblau-Look passt das Abendfoto.
+export const SAMPLE_NIGHT_PHOTO = "/images/beispiel/paar-abend.jpg";

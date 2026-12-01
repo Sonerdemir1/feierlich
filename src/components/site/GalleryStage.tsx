@@ -6,15 +6,15 @@ import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTran
 import styles from "./gallery.module.css";
 
 const PHOTOS = [
-  "/images/marketing/toast.jpg",
-  "/images/marketing/dancing.jpg",
+  "/images/beispiel/gaeste-wunderkerzen.jpg",
+  "/images/beispiel/paar-tag.jpg",
   "/images/templates/red-roses-candlelight.jpg",
-  "/images/marketing/confetti.jpg",
+  "/images/beispiel/gaeste-braut-tanzt.jpg",
   "/images/templates/palace-ballroom-gold.jpg",
-  "/images/marketing/selfie.jpg",
+  "/images/beispiel/gaeste-tanz.jpg",
   "/images/templates/wedding-aisle-classic.jpg",
-  "/images/marketing/grouphug.jpg",
-  "/images/marketing/cheers.jpg",
+  "/images/beispiel/paar-abend.jpg",
+  "/images/beispiel/gaeste-freunde.jpg",
   "/images/templates/wedding-toast-elegant.jpg",
 ];
 
