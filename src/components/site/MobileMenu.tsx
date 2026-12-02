@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./site.module.css";
 
 // Menue-Knopf fuers Handy: haelt die Kopfzeile einzeilig.
-export function MobileMenu({ label, links }: { label: string; links: { href: string; label: string }[] }) {
+export function MobileMenu({ label, links }: { label: string; links: { href: string; label: string; primary?: boolean }[] }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -32,7 +32,7 @@ export function MobileMenu({ label, links }: { label: string; links: { href: str
       {open && (
         <div className={styles.panel}>
           {links.map((link) => (
-            <Link key={link.href} href={link.href} onClick={() => setOpen(false)}>
+            <Link key={link.href} href={link.href} data-primary={link.primary || undefined} onClick={() => setOpen(false)}>
               {link.label}
             </Link>
           ))}

@@ -5,8 +5,8 @@ import { MobileMenu } from "./MobileMenu";
 import styles from "./site.module.css";
 
 const COPY = {
-  de: { looks: "Looks", prices: "Preise", faq: "Fragen", menu: "Menü", home: "Startseite", login: "Anmelden", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", terms: "AGB", withdrawal: "Widerrufsbelehrung", withdraw: "Vertrag widerrufen" },
-  tr: { looks: "Görünümler", prices: "Fiyatlar", faq: "Sorular", menu: "Menü", home: "Ana sayfa", login: "Giriş", contact: "İletişim", imprint: "Künye", privacy: "Gizlilik", terms: "Genel şartlar", withdrawal: "Cayma bilgisi", withdraw: "Vertrag widerrufen" },
+  de: { looks: "Looks", prices: "Preise", faq: "Fragen", menu: "Menü", home: "Startseite", login: "Anmelden", cta: "Einladung erstellen", contact: "Kontakt", imprint: "Impressum", privacy: "Datenschutz", terms: "AGB", withdrawal: "Widerrufsbelehrung", withdraw: "Vertrag widerrufen" },
+  tr: { looks: "Görünümler", prices: "Fiyatlar", faq: "Sorular", menu: "Menü", home: "Ana sayfa", login: "Giriş", cta: "Davetiye oluştur", contact: "İletişim", imprint: "Künye", privacy: "Gizlilik", terms: "Genel şartlar", withdrawal: "Cayma bilgisi", withdraw: "Vertrag widerrufen" },
 } as const;
 
 // Gemeinsamer Kopf aller oeffentlichen Seiten. Sprachumschalter nur dort,
@@ -17,16 +17,26 @@ export function SiteHeader({ locale, back }: { locale?: Locale; back?: { href: s
     <>
     <header className={styles.header}>
       <Link href="/" className={styles.logo}>
+        <svg aria-hidden="true" width="26" height="20" viewBox="0 0 28 22" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <rect x="1" y="1" width="26" height="20" rx="2" />
+          <path d="M1.5 2l12.5 9.5L26.5 2" />
+        </svg>
         einladi
       </Link>
-      <nav className={styles.nav}>
-        <div className={styles.wide}>
-          <Link href="/vorlagen">{t.looks}</Link>
-          <Link href="/#preise">{t.prices}</Link>
-          <Link href="/#fragen">{t.faq}</Link>
-          <Link href="/dashboard">{t.login}</Link>
-        </div>
+      <nav className={styles.center} aria-label="Hauptmenü">
+        <Link href="/vorlagen">{t.looks}</Link>
+        <Link href="/#preise">{t.prices}</Link>
+        <Link href="/#fragen">{t.faq}</Link>
+        <Link href="/kontakt">{t.contact}</Link>
+      </nav>
+      <div className={styles.right}>
         {locale && <LanguageSwitcher locale={locale} redirectTo="/" />}
+        <Link href="/dashboard" className={styles.loginLink}>
+          {t.login}
+        </Link>
+        <Link href="/erstellen" className={styles.ctaLink}>
+          {t.cta}
+        </Link>
         <MobileMenu
           label={t.menu}
           links={[
@@ -34,10 +44,12 @@ export function SiteHeader({ locale, back }: { locale?: Locale; back?: { href: s
             { href: "/vorlagen", label: t.looks },
             { href: "/#preise", label: t.prices },
             { href: "/#fragen", label: t.faq },
+            { href: "/kontakt", label: t.contact },
             { href: "/dashboard", label: t.login },
+            { href: "/erstellen", label: t.cta, primary: true },
           ]}
         />
-      </nav>
+      </div>
     </header>
     {back && (
       <div className={styles.backRow}>

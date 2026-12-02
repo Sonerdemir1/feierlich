@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LOOKS, type LookKey } from "@/lib/looks";
+import { LOOKS, lookName, type LookKey } from "@/lib/looks";
 import styles from "./look-cards.module.css";
 
 // Auswahl der Looks (ersetzt den frueheren Katalog einzelner Karten).
@@ -12,8 +12,8 @@ export function LookCards({ locale = "de" }: { locale?: "de" | "tr" }) {
         <li key={key}>
           <Link href={`/erstellen?look=${key}`} className={styles.card}>
             {/* eslint-disable-next-line @next/next/no-img-element -- statisches Umschlagbild */}
-            <img src={LOOKS[key].cover} alt={`${locale === "tr" ? "Zarf" : "Umschlag"} ${LOOKS[key].name}`} loading="lazy" />
-            <strong>{LOOKS[key].name}</strong>
+            <img src={LOOKS[key].cover} alt={`${locale === "tr" ? "Zarf" : "Umschlag"} ${lookName(key, locale)}`} loading="lazy" />
+            <strong>{lookName(key, locale)}</strong>
             <span>{locale === "tr" ? TR_HINTS[key] : LOOKS[key].hint}</span>
             <em>{locale === "tr" ? "Bu görünümle başla" : "Mit diesem Look starten"}</em>
           </Link>

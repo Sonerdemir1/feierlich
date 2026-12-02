@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LOOKS, type LookKey } from "@/lib/looks";
+import { LOOKS, lookName, type LookKey } from "@/lib/looks";
 import styles from "./hero.module.css";
 
 export type HeroCopy = {
@@ -21,7 +21,7 @@ export type HeroCopy = {
 // Erster Bildschirm: links die Botschaft, rechts ein Handy mit dem
 // geschlossenen Umschlag zum Ausprobieren. Antippen oeffnet ihn genau so,
 // wie es die Gaeste erleben.
-export function HeroPhone({ copy, trust }: { copy: HeroCopy; trust: string }) {
+export function HeroPhone({ copy, trust, locale }: { copy: HeroCopy; trust: string; locale: "de" | "tr" }) {
   const [look, setLook] = useState<LookKey>("bordeaux");
   const [round, setRound] = useState(0);
   const [opened, setOpened] = useState(false);
@@ -69,8 +69,8 @@ export function HeroPhone({ copy, trust }: { copy: HeroCopy; trust: string }) {
               key={key}
               type="button"
               aria-pressed={look === key}
-              aria-label={LOOKS[key].name}
-              title={LOOKS[key].name}
+              aria-label={lookName(key, locale)}
+              title={lookName(key, locale)}
               onClick={() => {
                 setLook(key);
                 setOpened(false);
