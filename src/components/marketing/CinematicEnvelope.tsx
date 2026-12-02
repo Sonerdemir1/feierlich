@@ -32,6 +32,32 @@ function edgePoints(polygon: string) {
   return polygon.slice("polygon(".length, -1).split(",").slice(2).join(" ").replaceAll("%", "");
 }
 
+// Die Umrisse sind von Hand am Foto nachgezeichnet und links/rechts nie ganz
+// gleich. Fuer eine saubere Oeffnung wird die rechte Haelfte exakt gespiegelt:
+// Lasche und Oeffnung klappen dadurch voellig symmetrisch auf.
+function mirrored(polygon: string, half = false) {
+  const pts = polygon
+    .slice("polygon(".length, -1)
+    .split(",")
+    .map((p) => p.trim().replaceAll("%", "").split(/\s+/).map(Number) as [number, number]);
+  const chain: [number, number][] = [];
+  let center: [number, number] | undefined;
+  for (const p of pts.slice(1)) {
+    if (p[0] > 50.6) chain.push(p);
+    else {
+      center = [50, p[1]];
+      break;
+    }
+  }
+  if (!center || chain.length < 2) return polygon;
+  const left = chain
+    .slice(1)
+    .reverse()
+    .map(([x, y]) => [100 - x, y] as [number, number]);
+  const fmt = (all: [number, number][]) => `polygon(${all.map(([x, y]) => `${+x.toFixed(2)}% ${+y.toFixed(2)}%`).join(", ")})`;
+  return half ? fmt([[50, 0], ...chain, center]) : fmt([[0, 0], ...chain, center, ...left]);
+}
+
 export function CinematicEnvelope({ scene, children, onOpened }: { scene: EnvelopeScene; children: ReactNode; onOpened?: () => void }) {
   const [phase, setPhase] = useState<Phase>("closed");
   const [lit, setLit] = useState(false);
@@ -61,6 +87,8 @@ export function CinematicEnvelope({ scene, children, onOpened }: { scene: Envelo
   }, [phase]);
 
   const hasVideo = Boolean(scene.video);
+  const flap = scene.video === undefined ? mirrored(scene.flap, true) : "";
+  const opening = scene.video === undefined ? mirrored(scene.opening) : "";
 
   useEffect(() => {
     if (phase === "done") onOpened?.();
@@ -100,16 +128,21 @@ export function CinematicEnvelope({ scene, children, onOpened }: { scene: Envelo
               <span className="env-box">
                 {/* eslint-disable-next-line @next/next/no-img-element -- Umschlagfoto, deckungsgleich mit der Lasche */}
                 <img src={scene.poster} alt="" />
-                <span className="env-inside" style={{ clipPath: scene.opening, background: scene.inside }}>
+                <span className="env-inside" style={{ clipPath: opening, background: scene.inside }}>
                   <span className="env-card" />
                   {/* Schatten entlang der Taschenkante, damit die Karte darin liegt */}
                   <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <polyline points={edgePoints(scene.opening)} />
+                    <polyline points={edgePoints(opening)} />
                   </svg>
                 </span>
                 <span className="env-flap">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- dasselbe Foto, auf die Lasche beschnitten */}
-                  <img src={scene.poster} alt="" style={{ clipPath: scene.flap }} />
+                  {/* Rechte Haelfte der Lasche samt Siegel, links gespiegelt noch einmal: exakt symmetrisch */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- dasselbe Foto, auf die halbe Lasche beschnitten */}
+                  <img src={scene.poster} alt="" style={{ clipPath: flap }} />
+                  <span className="env-flap-mirror">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- gespiegelte Haelfte */}
+                    <img src={scene.poster} alt="" style={{ clipPath: flap }} />
+                  </span>
                 </span>
                 <span
                   className="env-glow"

@@ -162,3 +162,19 @@ export function lookOnlyStyleJson(styleJson: string | null | undefined): string 
   const look = lookFromStyleJson(styleJson);
   return look ? JSON.stringify({ look }) : null;
 }
+
+// Türkische Namen der Looks (für die türkische Startseite).
+const NAMES_TR: Record<LookKey, string> = {
+  bordeaux: "Bordo",
+  creme: "Krem-Altın",
+  nachtblau: "Gece Mavisi",
+  smaragd: "Zümrüt",
+  onyx: "Oniks",
+  rose: "Gül Pembesi",
+  salbei: "Adaçayı",
+  perle: "İnci Beyazı",
+};
+
+export function lookName(key: LookKey, locale: "de" | "tr" = "de"): string {
+  return locale === "tr" ? NAMES_TR[key] : LOOKS[key].name;
+}

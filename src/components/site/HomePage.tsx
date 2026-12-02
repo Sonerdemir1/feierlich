@@ -119,7 +119,7 @@ export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
   return (
     <div className={styles.page}>
       <SiteHeader locale={locale} />
-      <HeroPhone copy={x.phoneHero} trust={trustLine} />
+      <HeroPhone copy={x.phoneHero} trust={trustLine} locale={locale} />
       <Carousel {...x.hero} />
       <Marquee />
       <FilmStory copy={x.film} />
