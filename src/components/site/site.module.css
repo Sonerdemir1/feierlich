@@ -37,16 +37,18 @@
 .nav a { padding: 12px 0; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; }
 
 .badge {
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  background: #fff;
-  font-size: 13px;
-  color: var(--ink-soft);
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--terracotta);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
 }
 .title em {
   display: block;
-  font-family: var(--font-accent), Georgia, serif;
+  font-style: italic;
   font-weight: 400;
   color: var(--terracotta);
 }
@@ -71,9 +73,9 @@
 
 .band { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 64px 20px; text-align: center; }
 .sand { background: var(--ivory-2); }
-.eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
-.title { max-width: 24ch; margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 500; line-height: 1.18; letter-spacing: -0.02em; text-wrap: balance; }
-.subtitle { margin: 28px 0 0; font-size: 21px; font-weight: 500; }
+.eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); }
+.title { max-width: 24ch; margin: 0; font-size: clamp(30px, 4.4vw, 48px); font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.subtitle { margin: 28px 0 0; font-size: 26px; font-weight: 500; }
 
 .steps {
   display: grid;
@@ -91,7 +93,7 @@
   gap: 8px;
   padding: 24px;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 12px;
   background: #fff;
   text-align: left;
 }
@@ -108,12 +110,12 @@
   max-width: 1160px;
 }
 .priceMain { width: 100%; max-width: 460px; }
-.price > strong { font-size: 18px; font-weight: 600; }
+.price > strong { font-size: 13px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
 .price > .badge { align-self: flex-start; }
 .price ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.8; }
 .price details summary { padding: 8px 0; font-size: 14px; cursor: pointer; }
 .highlight { border: 2px solid var(--terracotta); }
-.amount { font-family: var(--font-accent), Georgia, serif; font-style: italic; font-size: 42px; line-height: 1.1; }
+.amount { font-family: var(--font-display), Georgia, serif; font-size: 40px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ghost {
   margin-top: 8px;
   padding: 14px;
@@ -165,8 +167,10 @@
 .backRow { padding: 4px clamp(20px, 5vw, 64px) 0; background: var(--ivory); }
 .backRow a { display: inline-block; padding: 12px 0; font-size: 14px; font-weight: 500; color: var(--terracotta); text-decoration: none; }
 .faq { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 680px; text-align: left; }
-.faq details { border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 0 20px; }
-.faq summary { padding: 18px 0; font-size: 16px; font-weight: 500; cursor: pointer; }
+.faq { gap: 0; }
+.faq details { border-bottom: 1px solid var(--line); padding: 0 4px; }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary { padding: 22px 0; font-family: var(--font-display), Georgia, serif; font-size: 20px; font-weight: 500; cursor: pointer; }
 .faq p { margin: 0 0 18px; line-height: 1.65; color: var(--ink-soft); }
 .menu { display: none; position: relative; }
 .menu > button { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
@@ -178,3 +182,7 @@
 @media (max-width: 860px) {
   .menu { display: block; }
 }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; font-family: var(--font-body); font-size: 22px; font-weight: 400; color: var(--terracotta); transition: transform 0.2s ease-out; }
+.faq details[open] summary::after { transform: rotate(45deg); }

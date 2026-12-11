@@ -5,6 +5,8 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { EnvelopeOpen } from "@/components/marketing/EnvelopeOpen";
 import { CouplePage } from "@/components/einladung/CouplePage";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { LookTiles } from "@/components/einladung/LookTiles";
+import { PHONE_COPY, PhonePreview } from "@/components/site/PhonePreview";
 import { LOOKS, type LookKey } from "@/lib/looks";
 import styles from "./builder.module.css";
 
@@ -134,7 +136,7 @@ export function Builder({
   return (
     <main className={styles.page}>
       <SiteHeader back={{ href: "/", label: "Zur Startseite" }} />
-      <form className={styles.form} onSubmit={save}>
+      <form className={`${styles.form}${photosOnly ? "" : ` ${styles.withPhone}`}`} onSubmit={save}>
         <h1>{photosOnly ? "Fotos sammeln" : "Eure Einladung"}</h1>
         <p className={styles.intro}>
           {photosOnly
@@ -146,17 +148,16 @@ export function Builder({
           <>
             <fieldset>
               <legend>1. Look wählen</legend>
-              <div className={styles.looks}>
-                {(Object.keys(LOOKS) as LookKey[]).map((key) => (
-                  <label key={key} className={styles.look}>
-                    <input type="radio" name="look" checked={look === key} onChange={() => setLook(key)} />
-                    {/* eslint-disable-next-line @next/next/no-img-element -- statisches Umschlagbild */}
-                    <img src={LOOKS[key].cover} alt="" />
-                    <span>{LOOKS[key].name}</span>
-                  </label>
-                ))}
-              </div>
+              <LookTiles value={look} onChange={setLook} label="Look wählen" />
+              <p className={styles.chosen}>
+                Gewählt: <strong>{LOOKS[look].name}</strong> · {LOOKS[look].hint}
+              </p>
             </fieldset>
+            {/* Handy mit dem gewaehlten Umschlag: mobil direkt unter der Auswahl, am Computer rechts mitlaufend. */}
+            <aside className={styles.side}>
+              <PhonePreview look={look} copy={PHONE_COPY.de} size="md" />
+              <p>So sehen eure Gäste den Umschlag. Mit eurem Foto und euren Daten seht ihr es unten unter „Vorschau ansehen“.</p>
+            </aside>
           </>
         )}
 
