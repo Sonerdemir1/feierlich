@@ -8,6 +8,7 @@ import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { LookTiles } from "@/components/einladung/LookTiles";
 import { PHONE_COPY, PhonePreview } from "@/components/site/PhonePreview";
 import { LOOKS, type LookKey } from "@/lib/looks";
+import { initialsFrom } from "@/components/einladung/relief/names";
 import styles from "./builder.module.css";
 
 // Dieselben Schluessel wie DesignStudio.tsx/ApplyPendingDraft.tsx: nach dem
@@ -112,10 +113,18 @@ export function Builder({
         <button type="button" className={styles.back} onClick={() => setPreview(false)}>
           ← Zurück zum Bearbeiten
         </button>
-        <EnvelopeOpen key={look} look={look} background={colors.background} accent={colors.accent} primary={colors.primary}>
+        <EnvelopeOpen
+          key={look}
+          look={look}
+          initials={initialsFrom(form.nameOne, form.nameTwo)}
+          background={colors.background}
+          accent={colors.accent}
+          primary={colors.primary}
+        >
           <CouplePage
             demo
             veil={LOOKS[look].colors.background}
+            relief={LOOKS[look].relief}
             data={{
               photoUrl: photo,
               intro: "Wir möchten den schönsten Tag unseres Lebens mit euch feiern",
@@ -155,8 +164,12 @@ export function Builder({
             </fieldset>
             {/* Handy mit dem gewaehlten Umschlag: mobil direkt unter der Auswahl, am Computer rechts mitlaufend. */}
             <aside className={styles.side}>
-              <PhonePreview look={look} copy={PHONE_COPY.de} size="md" />
-              <p>So sehen eure Gäste den Umschlag. Mit eurem Foto und euren Daten seht ihr es unten unter „Vorschau ansehen“.</p>
+              <PhonePreview look={look} copy={PHONE_COPY.de} size="md" names={[form.nameOne, form.nameTwo]} />
+              <p>
+                {LOOKS[look].relief
+                  ? "So sehen eure Gäste den Umschlag, mit euren Anfangsbuchstaben im Siegel. Mit eurem Foto seht ihr alles unten unter „Vorschau ansehen“."
+                  : "So sehen eure Gäste den Umschlag. Mit eurem Foto und euren Daten seht ihr es unten unter „Vorschau ansehen“."}
+              </p>
             </aside>
           </>
         )}
@@ -171,15 +184,17 @@ export function Builder({
           <p>
             {photo
               ? "Zum Ändern einfach auf das Foto tippen."
-              : "Das Foto wird der Hintergrund eurer Seite. Am schönsten wirkt ein Hochformat."}
+              : LOOKS[look].relief
+                ? "Eure Gäste rubbeln das Foto auf der Seite frei. Am schönsten wirkt ein Hochformat."
+                : "Das Foto wird der Hintergrund eurer Seite. Am schönsten wirkt ein Hochformat."}
           </p>
           {error && photoMissing && <p role="alert" className={styles.error}>{error}</p>}
         </fieldset>
 
         <fieldset>
           <legend>{photosOnly ? "Eure Daten" : "3. Eure Daten"}</legend>
-          <label>Erster Name<input required maxLength={40} {...field("nameOne")} /></label>
-          <label>Zweiter Name<input required maxLength={40} {...field("nameTwo")} /></label>
+          <label>Name der Braut<input required maxLength={40} autoComplete="off" {...field("nameOne")} /></label>
+          <label>Name des Bräutigams<input required maxLength={40} autoComplete="off" {...field("nameTwo")} /></label>
           <label>Datum<input type="date" required {...field("date")} /></label>
           <label>Uhrzeit<input type="time" {...field("time")} /></label>
           <label>Name des Saals<input maxLength={80} {...field("venue")} /></label>

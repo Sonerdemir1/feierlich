@@ -4,7 +4,31 @@
 // den passenden Umschlag ableitet.
 import type { EnvelopeScene } from "@/components/marketing/CinematicEnvelope";
 
-export type LookKey = "bordeaux" | "creme" | "nachtblau" | "smaragd" | "onyx" | "rose" | "salbei" | "perle";
+export type LookKey =
+  | "bordeaux"
+  | "creme"
+  | "nachtblau"
+  | "smaragd"
+  | "onyx"
+  | "rose"
+  | "salbei"
+  | "perle"
+  | "elfenbein"
+  | "puder"
+  | "lindgruen"
+  | "taube";
+
+// Relief-Looks: gepraegtes Papier, Wachssiegel mit Initialen, Tuell mit
+// Schleife, Karte mit Bogenrahmen und Rubbel-Foto. Bilder in `art` erzeugt
+// scripts/relief-art.mjs (Ordnername = Palette dort).
+export type Relief = {
+  art: string;
+  paper: string;
+  ink: string;
+  muted: string;
+  accent: string;
+  wax: string;
+};
 
 export type Look = {
   name: string;
@@ -16,7 +40,9 @@ export type Look = {
   // Oeffnung: Video, oder (ohne Video) Foto mit programmiert aufklappender
   // Lasche. In Prozent des Fotos: flap = Umriss der Lasche samt Siegel,
   // opening = V-foermige Oeffnung darunter, seal = Mitte des Siegels.
-  scene: EnvelopeScene;
+  // Genau eins von beiden: Video-/Foto-Umschlag oder Relief-Umschlag.
+  scene?: EnvelopeScene;
+  relief?: Relief;
   colors: { primary: string; accent: string; background: string };
   envelope: { primary: string; accent: string; background: string };
 };
@@ -126,7 +152,59 @@ export const LOOKS: Record<LookKey, Look> = {
     colors: { primary: "#F7F2E8", accent: "#E3BDB0", background: "#241A1B" },
     envelope: { primary: "#E9E3DA", accent: "#C9A227", background: "#E9E3DA" },
   },
+  elfenbein: reliefLook("Elfenbein", "Relief mit Schleife", "elfenbein", {
+    paper: "#E9DECD",
+    ink: "#4B3D30",
+    muted: "#857260",
+    accent: "#A8875C",
+    wax: "#F0E6D6",
+  }),
+  puder: reliefLook("Puder", "Relief in zartem Rosé", "puder", {
+    paper: "#E8D3CA",
+    ink: "#553B37",
+    muted: "#8C6C65",
+    accent: "#AC7C6E",
+    wax: "#F1E0D8",
+  }),
+  lindgruen: reliefLook("Lindgrün", "Relief, natürlich und hell", "lindgruen", {
+    paper: "#D6DCC9",
+    ink: "#343E2C",
+    muted: "#68745C",
+    accent: "#87936B",
+    wax: "#E3E8D8",
+  }),
+  taube: reliefLook("Taubenblau", "Relief in kühlem Blau", "taube", {
+    paper: "#D3DCE4",
+    ink: "#2C3A4A",
+    muted: "#64768A",
+    accent: "#7F93A9",
+    wax: "#E1E8EE",
+  }),
 };
+
+// Farben der Relief-Looks als CSS-Variablen fuer Seite, Karte und Abschnitte.
+export function reliefVars(relief: Relief): Record<string, string> {
+  return {
+    "--paper": relief.paper,
+    "--paper-tile": `url(${relief.art}/paper.webp)`,
+    "--cp-ink": relief.ink,
+    "--cp-muted": relief.muted,
+    "--cp-gold": relief.accent,
+  };
+}
+
+// Relief-Looks: Text dunkel auf hellem Papier (colors.primary = Schrift).
+function reliefLook(name: string, hint: string, folder: string, r: Omit<Relief, "art">): Look {
+  return {
+    name,
+    hint,
+    templateName: "Fildişi Saray",
+    cover: `/assets/relief/${folder}/cover.webp`,
+    relief: { art: `/assets/relief/${folder}`, ...r },
+    colors: { primary: r.ink, accent: r.accent, background: r.paper },
+    envelope: { primary: r.paper, accent: r.accent, background: r.paper },
+  };
+}
 
 export function lookKeyFrom(value: unknown): LookKey | null {
   return typeof value === "string" && Object.hasOwn(LOOKS, value) ? (value as LookKey) : null;
@@ -158,6 +236,10 @@ const NAMES_TR: Record<LookKey, string> = {
   rose: "Gül Pembesi",
   salbei: "Adaçayı",
   perle: "İnci Beyazı",
+  elfenbein: "Fildişi",
+  puder: "Pudra",
+  lindgruen: "Ihlamur Yeşili",
+  taube: "Güvercin Mavisi",
 };
 
 export function lookName(key: LookKey, locale: "de" | "tr" = "de"): string {

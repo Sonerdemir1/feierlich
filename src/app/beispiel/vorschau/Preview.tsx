@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { CinematicEnvelope } from "@/components/marketing/CinematicEnvelope";
 import { LOOKS, type LookKey } from "@/lib/looks";
 import { CouplePage } from "@/components/einladung/CouplePage";
+import { ReliefEnvelope } from "@/components/einladung/relief/ReliefEnvelope";
+import { initialsFrom } from "@/components/einladung/relief/names";
 import { SAMPLE } from "../sample";
 
 // Scrollt von selbst durch die Seite, bis jemand sie beruehrt.
@@ -13,7 +15,7 @@ export function Preview({ look, veil, photoUrl }: { look: LookKey; veil: string;
   useEffect(() => {
     // Der Cookie-Hinweis gehoert nicht in das kleine Handy.
     const style = document.createElement("style");
-    style.textContent = "body > div:not(:has(main)) { display: none !important; } ::-webkit-scrollbar { display: none; } .cine-skip { display: none !important; }";
+    style.textContent = "body > div:not(:has(main)) { display: none !important; } ::-webkit-scrollbar { display: none; } .cine-skip, [data-relief] button[class*=skip] { display: none !important; }";
     document.head.append(style);
     if (!opened || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => style.remove();
 
@@ -46,12 +48,39 @@ export function Preview({ look, veil, photoUrl }: { look: LookKey; veil: string;
     };
   }, [opened]);
 
-  return (
-    <CinematicEnvelope scene={LOOKS[look].scene} onOpened={() => {
-        setOpened(true);
-        window.parent?.postMessage({ type: "einladi-opened" }, window.location.origin);
-      }}>
-      <CouplePage data={{ ...SAMPLE, photoUrl }} demo veil={veil} />
+  // Beim Erstellen schickt die Seite drumherum die eingetippten Namen fuers Siegel.
+  const [names, setNames] = useState<[string, string] | null>(null);
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.data?.type !== "einladi-names") return;
+      const [one, two] = e.data.names ?? [];
+      setNames([String(one ?? "").slice(0, 40), String(two ?? "").slice(0, 40)]);
+    };
+    window.addEventListener("message", onMessage);
+    window.parent?.postMessage({ type: "einladi-ready" }, window.location.origin);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const onOpened = () => {
+    setOpened(true);
+    window.parent?.postMessage({ type: "einladi-opened" }, window.location.origin);
+  };
+  const { relief, scene } = LOOKS[look];
+  const nameOne = names?.[0] || SAMPLE.nameOne;
+  const nameTwo = names?.[1] || SAMPLE.nameTwo;
+  const page = <CouplePage data={{ ...SAMPLE, nameOne, nameTwo, photoUrl }} demo veil={veil} relief={relief} />;
+  if (relief) {
+    return (
+      <ReliefEnvelope relief={relief} initials={initialsFrom(nameOne, nameTwo)} onOpened={onOpened}>
+        {page}
+      </ReliefEnvelope>
+    );
+  }
+  return scene ? (
+    <CinematicEnvelope scene={scene} onOpened={onOpened}>
+      {page}
     </CinematicEnvelope>
+  ) : (
+    page
   );
 }

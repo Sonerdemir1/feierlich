@@ -2,7 +2,7 @@
   position: relative;
   min-height: 100vh;
   overflow-x: clip;
-  color: #f7efe2;
+  color: var(--cp-ink, #f7efe2);
   text-align: center;
   background: var(--look-veil, #1c1012);
 }
@@ -71,7 +71,7 @@
   line-height: 1.05;
 }
 .amp {
-  color: #d9b26a;
+  color: var(--cp-gold, #d9b26a);
   font-size: 0.55em;
 }
 .date {
@@ -85,7 +85,7 @@
   font-size: 15px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #d8cbbd;
+  color: var(--cp-muted, #d8cbbd);
 }
 .scrollHint {
   position: absolute;
@@ -93,7 +93,7 @@
   font-size: 12px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #d8cbbd;
+  color: var(--cp-muted, #d8cbbd);
 }
 .section {
   padding-top: 64px;
@@ -108,16 +108,16 @@
   width: 8px;
   height: 8px;
   margin-bottom: 12px;
-  background: #d9b26a;
+  background: var(--cp-gold, #d9b26a);
   transform: rotate(45deg);
-  box-shadow: 0 0 0 5px rgba(217, 178, 106, 0.18);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--cp-gold, #d9b26a) 18%, transparent);
 }
 .eyebrow {
   margin: 0;
   font-size: 14px;
   letter-spacing: 0.34em;
   text-transform: uppercase;
-  color: #d8cbbd;
+  color: var(--cp-muted, #d8cbbd);
 }
 .title {
   margin: 0;
@@ -132,7 +132,7 @@
   line-height: 1.6;
 }
 .gold {
-  color: #e2bd74;
+  color: var(--cp-gold, #e2bd74);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-size: 14px;
@@ -142,9 +142,9 @@
   align-items: center;
   min-height: 48px;
   padding: 0 28px;
-  border: 1px solid #d9b26a;
+  border: 1px solid var(--cp-gold, #d9b26a);
   border-radius: 40px;
-  color: #f7efe2;
+  color: var(--cp-ink, #f7efe2);
   font-size: 17px;
   text-decoration: none;
 }
@@ -160,9 +160,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 16px 0;
-  border: 1px solid rgba(247, 239, 226, 0.22);
+  border: 1px solid color-mix(in srgb, var(--cp-ink, #f7efe2) 22%, transparent);
   border-radius: 14px;
-  background: rgba(247, 239, 226, 0.08);
+  background: color-mix(in srgb, var(--cp-ink, #f7efe2) 8%, transparent);
 }
 .count {
   font-size: 34px;
@@ -172,7 +172,7 @@
   font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #d8cbbd;
+  color: var(--cp-muted, #d8cbbd);
 }
 .timeline,
 .menu {
@@ -187,7 +187,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 16px 0;
-  border-bottom: 1px solid rgba(247, 239, 226, 0.18);
+  border-bottom: 1px solid color-mix(in srgb, var(--cp-ink, #f7efe2) 18%, transparent);
   font-size: 20px;
 }
 .menu dd {
@@ -201,7 +201,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(247, 239, 226, 0.4);
+  border: 1px solid color-mix(in srgb, var(--cp-ink, #f7efe2) 40%, transparent);
 }
 .pair {
   display: grid;
@@ -211,24 +211,34 @@
 }
 .tile {
   min-height: 96px;
-  border: 1px solid rgba(247, 239, 226, 0.28);
+  border: 1px solid color-mix(in srgb, var(--cp-ink, #f7efe2) 28%, transparent);
   border-radius: 16px;
-  background: rgba(247, 239, 226, 0.08);
-  color: #f7efe2;
+  background: color-mix(in srgb, var(--cp-ink, #f7efe2) 8%, transparent);
+  color: var(--cp-ink, #f7efe2);
   font: inherit;
   font-size: 19px;
   cursor: pointer;
 }
 .tile[aria-pressed="true"] {
-  border-color: #d9b26a;
-  background: rgba(217, 178, 106, 0.28);
+  border-color: var(--cp-gold, #d9b26a);
+  background: color-mix(in srgb, var(--cp-gold, #d9b26a) 28%, transparent);
 }
 .note {
   margin: 0;
   font-size: 16px;
-  color: #e2bd74;
+  color: var(--cp-gold, #e2bd74);
 }
 .footer {
   padding-top: 72px;
   padding-bottom: 96px;
+}
+
+/* Relief-Looks: helles, gepraegtes Papier statt Foto im Hintergrund. */
+.paper {
+  background-color: var(--paper);
+  background-image: var(--paper-tile);
+  background-size: 400px 400px;
+}
+.paper .button {
+  color: var(--cp-ink);
 }

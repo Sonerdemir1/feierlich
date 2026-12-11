@@ -1,0 +1,135 @@
+/* Karte mit Bogenrahmen (PaperHero) und Rubbel-Foto (ScratchPhoto) der
+   Relief-Looks. Farben kommen als Variablen von der Seite:
+   --cp-ink, --cp-muted, --cp-gold, --paper. */
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 0 16px;
+  color: var(--cp-ink);
+}
+.frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(92vw, 440px, calc(88svh * 1000 / 1800));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(70vw, 320px);
+  text-align: center;
+}
+.intro {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.8;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--cp-muted);
+}
+.names {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: clamp(46px, 13.5vw, 64px);
+  font-weight: 400;
+  line-height: 1.02;
+  color: var(--cp-ink);
+}
+.amp {
+  font-size: 0.5em;
+  line-height: 1.3;
+  color: var(--cp-gold);
+}
+.rule {
+  width: 56px;
+  height: 1px;
+  margin: 8px 0 4px;
+  background: var(--cp-gold);
+}
+.date {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.detail {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cp-muted);
+}
+.scroll {
+  position: absolute;
+  bottom: max(18px, calc((100svh - 88svh) / 2 - 28px));
+  left: 0;
+  right: 0;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--cp-muted);
+}
+
+/* Rubbel-Foto */
+.scratch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+.oval {
+  position: relative;
+  width: min(74vw, 300px);
+  aspect-ratio: 3 / 4;
+  border-radius: 50%;
+  overflow: hidden;
+  /* gepraegter Rand: hell oben links, dunkel unten rechts */
+  box-shadow:
+    0 0 0 6px var(--paper),
+    -2px -2px 0 7px rgba(255, 255, 255, 0.7),
+    2px 2px 0 7px rgba(0, 0, 0, 0.12),
+    0 0 0 13px var(--paper),
+    0 14px 30px -12px rgba(40, 28, 16, 0.35);
+  margin: 14px 0;
+}
+.oval img,
+.oval canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.oval canvas {
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.8s ease;
+}
+.oval canvas.cleared {
+  opacity: 0;
+  pointer-events: none;
+}
+.reveal {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--cp-muted);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}

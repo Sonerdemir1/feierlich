@@ -64,3 +64,11 @@ Umschlag-Materialien sowie jede Musik. Zulässig bleibt die Nutzung auf der eige
 | Datei | Quelle | Datum | Verwendung |
 |---|---|---|---|
 | `public/assets/envelopes/{smaragd,onyx,rose,salbei,perle}{,-klein}.jpg` | KI-generiert (Canva `generate-image`, Konto des Nutzers, keine Canva-Bibliotheksinhalte). Canva AI Product Terms (Stand 2026-11-30): Ausgabe gehört dem Nutzer, Nutzung für rechtmäßige Zwecke auf eigenes Risiko, nicht exklusiv; Herkunfts-Metadaten nicht entfernen. | 2026-12-01 | Umschlagfoto (1080 px breit) und Auswahlbild (480 px) in `src/lib/looks.ts`. Originale in `~/Backups/einladi/umschlaege-neu/`, Canva-Design `DAHcfo6RLXo`. |
+
+## Relief-Looks Elfenbein, Puder, Lindgrün, Taubenblau (2026-12-11)
+
+| Datei | Quelle | Datum | Verwendung |
+|---|---|---|---|
+| `public/assets/relief/{elfenbein,puder,lindgruen,taube}/{body,flap,curtain,bow,frame,paper}.webp` | Selbst erzeugt mit `scripts/relief-art.mjs` (eigene SVG-Formen + Licht-Filter, per Playwright gerendert). Keine fremden Bilder, keine KI, keine Lizenz nötig. | 2026-12-11 | Umschlag, Lasche, Tüll, Schleife, Bogenrahmen und Papier der Relief-Looks (`ReliefEnvelope`, `PaperHero`). Das Wachssiegel mit Initialen wird live als SVG gezeichnet (`WaxSeal.tsx`). |
+| `public/assets/relief/*/cover.webp` | Bildschirmfoto des geschlossenen Umschlags aus `/beispiel/vorschau` (eigene Seite). | 2026-12-11 | Auswahlbild in `LookTiles`/Dashboard. |
+
