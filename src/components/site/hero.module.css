@@ -3,40 +3,34 @@
 /* Handy: Ueberschrift, dann sofort der Umschlag, erst danach Text und Knoepfe. */
 .text { display: contents; }
 .text > * { justify-self: center; }
-.text .badge { order: 1; } .text h1 { order: 2; } .stage { order: 3; margin: 6px 0 14px; } .text > p { order: 4; } .text .actions { order: 5; } .text p.trust { order: 6; }
-.badge { padding: 8px 16px; border: 1px solid var(--line); border-radius: 30px; background: #fff; font-size: 13px; color: var(--ink-soft); }
-.text h1 { margin: 0; font-size: clamp(32px, 8.5vw, 64px); font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
-.text h1 em { display: block; font-family: var(--font-accent), Georgia, serif; font-weight: 400; color: var(--terracotta); }
-.text > p { margin: 0; max-width: 46ch; line-height: 1.6; color: var(--ink-soft); }
-.text p.trust { font-size: 13px; }
+.text .badge { order: 1; } .text h1 { order: 2; } .stage { order: 3; margin: 6px 0 10px; } .text > p { order: 4; } .text .actions { order: 5; } .text p.trust { order: 6; }
+
+/* Ueberzeile statt Pille: kleine Versalien mit feiner Linie davor. */
+.badge { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); }
+.badge::before { content: ""; width: 28px; height: 1px; background: var(--terracotta); }
+
+.text h1 { margin: 0; font-size: clamp(38px, 9vw, 70px); font-weight: 500; line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; }
+.text h1 em { display: block; font-style: italic; font-weight: 400; color: var(--terracotta); }
+.text > p { margin: 0; max-width: 44ch; font-size: 16px; line-height: 1.65; color: var(--ink-soft); }
+.text p.trust { font-size: 13px; letter-spacing: 0.02em; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.actions a { padding: 16px 28px; border-radius: 40px; font-size: 15px; font-weight: 500; text-decoration: none; }
-.ghost { border: 1px solid var(--line); background: #fff; color: var(--ink); }
-.primary { background: var(--terracotta); color: #fff; box-shadow: 0 14px 28px rgba(60, 20, 30, 0.22); }
+.actions a { padding: 16px 28px; border-radius: 40px; font-size: 15px; font-weight: 500; text-decoration: none; transition: transform 0.16s ease-out; }
+.actions a:active { transform: scale(0.97); }
+.ghost { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.primary { background: var(--terracotta); color: #fff; }
 
-.stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.phone { position: relative; width: 250px; height: 510px; overflow: hidden; border: 8px solid var(--ink); border-radius: 44px; background: var(--ink); box-shadow: 0 40px 70px rgba(60, 40, 20, 0.3); }
-.phone::before { content: ""; position: absolute; left: 50%; top: 9px; z-index: 1; width: 84px; height: 22px; transform: translateX(-50%); border-radius: 20px; background: var(--ink); }
-/* Seite in echter Handybreite rendern und auf den Rahmen verkleinern. */
-.phone iframe { width: 375px; height: 791px; border: 0; transform: scale(0.6240); transform-origin: 0 0; }
-
-.tapHint { padding: 9px 18px; border-radius: 30px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; animation: nudge 1.8s ease-in-out infinite; }
-@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 
 .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; max-width: 300px; }
 /* Fingerflaeche 44 px, sichtbarer Punkt 24 px */
 .dots button { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: transparent !important; cursor: pointer; }
 .dots button::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; border: 1px solid var(--line); background: var(--dot); }
 .dots button[aria-pressed="true"]::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 2px solid var(--terracotta); }
-.replay { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--ink-soft); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (min-width: 900px) {
   .hero { grid-template-columns: 1fr auto; gap: 64px; align-items: center; justify-items: stretch; max-width: 1120px; margin: 0 auto; padding: 48px 32px 72px; text-align: left; }
-  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 560px; }
+  .text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; max-width: 560px; }
   .text > *, .text .badge, .text h1, .text > p, .text .actions, .text p.trust { order: 0; justify-self: auto; }
   .stage { margin: 0; }
   .actions { justify-content: flex-start; }
-  .phone { width: 300px; height: 616px; }
-  .phone iframe { transform: scale(0.7573); }
 }
-@media (prefers-reduced-motion: reduce) { .tapHint { animation: none; } }

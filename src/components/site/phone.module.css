@@ -1,0 +1,28 @@
+/* Handy-Rahmen. --inner = sichtbare Bildschirmbreite in px (ohne Einheit);
+   die Seite wird in echter Handybreite (375 x 791) gerendert und verkleinert. */
+.stage { --inner: 234; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.stage[data-size="md"] { --inner: 204; }
+.phone {
+  position: relative;
+  width: calc(var(--inner) * 1px + 16px);
+  height: calc(791px * var(--inner) / 375 + 16px);
+  overflow: hidden;
+  border: 8px solid #1a1410;
+  border-radius: 42px;
+  background: #1a1410;
+  box-shadow: 0 40px 70px -24px rgba(60, 40, 20, 0.45), 0 10px 22px -12px rgba(60, 40, 20, 0.3);
+}
+.phone::before { content: ""; position: absolute; left: 50%; top: 9px; z-index: 1; width: 80px; height: 21px; transform: translateX(-50%); border-radius: 20px; background: #1a1410; }
+.phone iframe { width: 375px; height: 791px; border: 0; transform: scale(calc(var(--inner) / 375)); transform-origin: 0 0; }
+
+/* Feste Hoehe, damit nichts springt, wenn Hinweis und Knopf wechseln. */
+.below { display: grid; place-items: center; min-height: 44px; }
+.tapHint { padding: 9px 18px; border-radius: 30px; background: #1a1410; color: #fff; font-size: 14px; font-weight: 500; animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.replay { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--ink-soft, #62574a); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 900px) {
+  .stage { --inner: 284; }
+  .stage[data-size="md"] { --inner: 252; }
+}
+@media (prefers-reduced-motion: reduce) { .tapHint { animation: none; } }

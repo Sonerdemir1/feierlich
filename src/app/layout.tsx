@@ -1,13 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Geist,
+  Jost,
   Newsreader,
   Playfair_Display,
   Cinzel,
   Great_Vibes,
   Poppins,
-  Fraunces,
-  Karla,
   Cormorant_Garamond,
   Work_Sans,
   EB_Garamond,
@@ -23,11 +21,18 @@ import { CookieNotice } from "@/components/CookieNotice";
 import { getLocale } from "@/lib/i18n";
 import "./globals.css";
 
-// Oberflaeche (Nav, Dashboard, Buttons): eine klare Grotesk, dazu eine
-// kursive Serife fuer die zweite Zeile grosser Ueberschriften.
-const geist = Geist({ variable: "--font-display", subsets: ["latin", "latin-ext"] });
-const geistBody = Geist({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
-const newsreader = Newsreader({ variable: "--font-accent", subsets: ["latin", "latin-ext"], style: ["italic"] });
+// Eine Schriftfamilie fuer Ueberschriften (Newsreader, aufrecht; die zweite
+// Zeile grosser Ueberschriften kursiv) und eine fuer Text und Bedienung (Jost).
+// Mehr Schriften gibt es auf den eigenen Seiten bewusst nicht (Nutzerwunsch:
+// einheitlich, nicht "zusammengewuerfelt"). --font-accent, --font-fraunces und
+// --font-karla zeigen in globals.css auf diese beiden.
+const newsreader = Newsreader({
+  variable: "--font-display",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+});
+const jost = Jost({ variable: "--font-body", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"] });
 
 // Kuratierte Zusatz-Schriften fuer die Design-Anpassung (Vorlagen-Editor
 // ohne Anmeldung) — bewusst eine kleine, kuratierte Auswahl statt eines
@@ -60,18 +65,6 @@ const specialElite = Special_Elite({ variable: "--font-special-elite", subsets: 
 const courierPrime = Courier_Prime({ variable: "--font-courier-prime", subsets: ["latin"], weight: ["400", "700"] });
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"] });
 
-// Nur fuer die Startseite/Galerie (siehe docs/MOTION.md) — eigene Variablen
-// statt --font-display/--font-body zu ersetzen, die App-weit (Dashboard,
-// echte Einladungsseiten) auf der bisherigen warmen Schrift bleiben.
-// subsets bewusst inkl. "latin-ext": Fraunces/Karla brauchen das fuer
-// vollstaendige tuerkische Zeichen (ğ ş ı İ ç ö ü, siehe MOTION.md §1).
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin", "latin-ext"],
-  weight: "variable",
-  style: ["normal", "italic"],
-});
-const karla = Karla({ variable: "--font-karla", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"] });
 
 const title = "einladi – Digital Event Studio";
 const description =
@@ -110,7 +103,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${geist.variable} ${geistBody.variable} ${newsreader.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} ${poppins.variable} ${fraunces.variable} ${karla.variable} ${cormorantGaramond.variable} ${workSans.variable} ${ebGaramond.variable} ${abrilFatface.variable} ${dancingScript.variable} ${sacramento.variable} ${specialElite.variable} ${courierPrime.variable} ${manrope.variable}`}
+      className={`${newsreader.variable} ${jost.variable} ${playfair.variable} ${cinzel.variable} ${greatVibes.variable} ${poppins.variable} ${cormorantGaramond.variable} ${workSans.variable} ${ebGaramond.variable} ${abrilFatface.variable} ${dancingScript.variable} ${sacramento.variable} ${specialElite.variable} ${courierPrime.variable} ${manrope.variable}`}
     >
       <body>
         {children}

@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
 :root {
+  /* Nur zwei Schriftfamilien auf allen eigenen Seiten (siehe layout.tsx):
+     alte Namen zeigen auf dieselben zwei. */
+  --font-accent: var(--font-display);
+  --font-fraunces: var(--font-display);
+  --font-karla: var(--font-body);
   /* Design 2026-11 (docs/MOTION.md §0): helles Creme, Bordeaux als
      Aktionsfarbe, runde Formen. Die alten Namen (--terracotta usw.) bleiben,
      damit alle Seiten ohne Einzelumbau mitziehen. */
@@ -413,6 +418,8 @@ h2,
 h3 {
   text-wrap: balance;
   margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
 }
 
 a {
@@ -580,7 +587,7 @@ a {
   transform: rotate(-8deg) scale(1.1);
 }
 .logo span {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-weight: 600;
   letter-spacing: -0.02em;
   font-size: 22px;
