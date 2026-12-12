@@ -3,7 +3,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { CameraSection } from "@/components/invitation-sections/CameraSection";
+import { reliefVars, type Relief } from "@/lib/looks";
 import { script, serif } from "./fonts";
+import { PaperHero, PaperNames } from "./relief/PaperHero";
+import { ScratchPhoto } from "./relief/ScratchPhoto";
 import styles from "./couple-page.module.css";
 
 // Eigene Seite eines Paares: ein Foto bleibt als Hintergrund stehen, die
@@ -115,8 +118,18 @@ export function CountdownSection({ startsAt }: { startsAt: string }) {
   );
 }
 
-// veil: Grundfarbe des Looks (Schleier ueber dem Foto).
-export function CouplePage({ data, demo = false, veil }: { data: CouplePageData; demo?: boolean; veil?: string }) {
+// Relief-Looks: Foto zum Freirubbeln, direkt nach dem Countdown.
+export function ScratchSection({ photoUrl, relief }: { photoUrl: string; relief: Relief }) {
+  return (
+    <Section eyebrow="Ein kleines Geheimnis" title="Rubbelt uns frei">
+      <ScratchPhoto photoUrl={photoUrl} paper={relief.paper} ink={relief.ink} />
+    </Section>
+  );
+}
+
+// veil: Grundfarbe des Looks (Schleier ueber dem Foto). relief: helles
+// Papier-Design mit Bogenrahmen statt Foto; das Foto wird freigerubbelt.
+export function CouplePage({ data, demo = false, veil, relief }: { data: CouplePageData; demo?: boolean; veil?: string; relief?: Relief }) {
   const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
   const [memoryHint, setMemoryHint] = useState(false);
   const mapsUrl = data.venue
@@ -124,25 +137,41 @@ export function CouplePage({ data, demo = false, veil }: { data: CouplePageData;
     : "";
 
   return (
-    <main className={`${styles.page} ${serif.className}`} style={{ ["--look-veil" as string]: veil }}>
-      <CoupleBackdrop photoUrl={data.photoUrl || undefined} />
-
-      <CoupleHero
-        intro={data.intro}
-        title={
-          <>
-            {data.nameOne}
-            <span className={styles.amp}>&amp;</span>
-            {data.nameTwo}
-          </>
-        }
-        dateText={data.dateText}
-        detail={`${data.weekday} · ${data.timeText}`}
-      />
+    <main
+      className={`${styles.page} ${relief ? styles.paper : ""} ${serif.className}`}
+      style={relief ? reliefVars(relief) : { ["--look-veil" as string]: veil }}
+    >
+      {relief ? (
+        <PaperHero
+          art={relief.art}
+          intro={data.intro}
+          title={<PaperNames one={data.nameOne} two={data.nameTwo} />}
+          dateText={data.dateText}
+          detail={`${data.weekday} · ${data.timeText}`}
+        />
+      ) : (
+        <>
+          <CoupleBackdrop photoUrl={data.photoUrl || undefined} />
+          <CoupleHero
+            intro={data.intro}
+            title={
+              <>
+                {data.nameOne}
+                <span className={styles.amp}>&amp;</span>
+                {data.nameTwo}
+              </>
+            }
+            dateText={data.dateText}
+            detail={`${data.weekday} · ${data.timeText}`}
+          />
+        </>
+      )}
 
       <Section eyebrow="Countdown" title="Bald ist es so weit">
         <Countdown startsAt={data.startsAt} />
       </Section>
+
+      {relief && data.photoUrl && <ScratchSection photoUrl={data.photoUrl} relief={relief} />}
 
       {data.venue && (
         <Section eyebrow="Wo feiern wir?" title={data.venue.name}>

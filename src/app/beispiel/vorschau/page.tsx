@@ -10,5 +10,5 @@ export default async function Page({ searchParams }: PageProps<"/beispiel/vorsch
   const sp = await searchParams;
   const key = lookKeyFrom(sp.look) ?? "bordeaux";
   const photoUrl = samplePhotoFor(key);
-  return <Preview look={key} veil={LOOKS[key].colors.background} photoUrl={photoUrl} />;
+  return <Preview look={key} veil={LOOKS[key].colors.background} photoUrl={photoUrl} tr={sp.lang === "tr"} />;
 }

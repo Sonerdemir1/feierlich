@@ -17,8 +17,9 @@ export function MusicTab({
   return (
     <div>
       <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginBottom: 16 }}>
-        Gäste schalten den Titel per Button auf der Einladungsseite selbst ein (kein Autoplay) — Modul
-        &bdquo;Hintergrundmusik&ldquo; muss dafür aktiviert sein.
+        Die Musik startet, sobald eure Gäste den Umschlag antippen, und lässt sich jederzeit ausschalten.
+        Das Modul &bdquo;Hintergrundmusik&ldquo; muss dafür aktiviert sein. Bitte ladet nur Musik hoch, die
+        ihr verwenden dürft.
       </div>
       {backgroundMusicUrl && <audio src={backgroundMusicUrl} controls style={{ display: "block", marginBottom: 14, width: "100%" }} />}
       <form action={uploadAction} style={{ display: "flex", flexDirection: "column", gap: 10 }} key={eventId}>

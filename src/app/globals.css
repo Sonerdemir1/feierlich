@@ -4332,3 +4332,26 @@ html { scroll-padding-top: 84px; }
   .dash-header-nav { grid-column: 1 / -1; grid-row: 2; padding-bottom: 4px; }
   .dash-header-end span { display: none; }
 }
+
+/* Relief-Looks (lib/looks.ts, relief): dunkle Schrift auf hellem Papier. */
+.look-paper {
+  --iv-ink: var(--cp-ink);
+  --iv-ink-soft: var(--cp-muted);
+  --iv-surface: rgba(255, 255, 255, 0.4);
+}
+.look-paper .iv-eyebrow { color: var(--cp-muted); }
+.look-paper .iv-events-list .customizer-card-agenda-row {
+  background: rgba(255, 255, 255, 0.4) !important;
+  color: var(--cp-ink) !important;
+}
+.look-paper input,
+.look-paper textarea,
+.look-paper select { color: var(--cp-ink); }
+.look-paper input::placeholder,
+.look-paper textarea::placeholder { color: var(--cp-muted); }
+
+/* Solange ein Umschlag geschlossen ist, verdeckt der Cookie-Hinweis nichts:
+   er erscheint erst nach dem Oeffnen. */
+body:has([data-envelope-stage]) .cookie-notice { display: none !important; }
+/* Der Hinweis liegt unten; solange er sichtbar ist, sitzt der Musik-Knopf oben. */
+body:has(.cookie-notice) .music-toggle { top: 16px; bottom: auto !important; }

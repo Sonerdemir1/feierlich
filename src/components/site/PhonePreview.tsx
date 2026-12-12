@@ -14,7 +14,18 @@ export const PHONE_COPY: Record<"de" | "tr", PhoneCopy> = {
 // Ein Handy mit dem geschlossenen Umschlag des gewaehlten Looks. Antippen
 // oeffnet ihn genau so, wie es die Gaeste erleben. Wird auf der Startseite,
 // bei den Looks und beim Erstellen gleich verwendet.
-export function PhonePreview({ look, copy, size = "lg" }: { look: LookKey; copy: PhoneCopy; size?: "lg" | "md" }) {
+export function PhonePreview({
+  look,
+  copy,
+  size = "lg",
+  names,
+}: {
+  look: LookKey;
+  copy: PhoneCopy;
+  size?: "lg" | "md";
+  // Eingetippte Namen (beim Erstellen): erscheinen im Siegel und auf der Karte.
+  names?: [string, string];
+}) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [round, setRound] = useState(0);
   const [opened, setOpened] = useState(false);
@@ -28,10 +39,20 @@ export function PhonePreview({ look, copy, size = "lg" }: { look: LookKey; copy:
 
   // Die Vorschau meldet, sobald der Umschlag offen ist: dann entfaellt der Hinweis.
   // Nur Meldungen aus dem eigenen Handy zaehlen (auf der Startseite gibt es zwei).
+  const namesRef = useRef(names);
+  useEffect(() => {
+    namesRef.current = names;
+    frameRef.current?.contentWindow?.postMessage({ type: "einladi-names", names }, window.location.origin);
+  }, [names]);
+
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || e.data?.type !== "einladi-opened") return;
-      if (e.source && e.source === frameRef.current?.contentWindow) setOpened(true);
+      if (e.origin !== window.location.origin || !e.source || e.source !== frameRef.current?.contentWindow) return;
+      if (e.data?.type === "einladi-opened") setOpened(true);
+      // Neu geladenes Handy: aktuelle Namen gleich mitgeben.
+      if (e.data?.type === "einladi-ready" && namesRef.current) {
+        frameRef.current.contentWindow.postMessage({ type: "einladi-names", names: namesRef.current }, window.location.origin);
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -43,7 +64,7 @@ export function PhonePreview({ look, copy, size = "lg" }: { look: LookKey; copy:
         <iframe
           key={`${look}-${round}`}
           ref={frameRef}
-          src={`/beispiel/vorschau?look=${look}`}
+          src={`/beispiel/vorschau?look=${look}${copy === PHONE_COPY.tr ? "&lang=tr" : ""}`}
           title={copy.frame}
         />
       </div>

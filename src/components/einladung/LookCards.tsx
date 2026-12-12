@@ -7,7 +7,7 @@ import { LOOKS, lookName, type LookKey } from "@/lib/looks";
 import { LookTiles } from "./LookTiles";
 import styles from "./look-cards.module.css";
 
-const TR_HINTS: Record<LookKey, string> = { bordeaux: "Kına ve Düğün için", creme: "Aydınlık ve klasik", nachtblau: "Asil ve şenlikli", smaragd: "Yeşilin asaleti", onyx: "Siyah ve altın", rose: "Zarif ve romantik", salbei: "Doğal, açık hava kutlamaları için", perle: "Aydınlık ve zamansız" };
+const TR_HINTS: Record<LookKey, string> = { bordeaux: "Kına ve Düğün için", creme: "Aydınlık ve klasik", nachtblau: "Asil ve şenlikli", smaragd: "Yeşilin asaleti", onyx: "Siyah ve altın", rose: "Zarif ve romantik", salbei: "Doğal, açık hava kutlamaları için", perle: "Aydınlık ve zamansız", elfenbein: "Kurdeleli kabartma", puder: "Pudra pembesi kabartma", lindgruen: "Doğal ve aydınlık kabartma", taube: "Serin maviye kabartma" };
 
 // Auswahl der Looks mit Handy daneben: Look antippen, im Handy den
 // Umschlag oeffnen, mit diesem Look starten. Gleicher Aufbau wie beim Erstellen.

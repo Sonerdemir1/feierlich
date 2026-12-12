@@ -4,10 +4,11 @@ import { useState, type ReactNode } from "react";
 import { envelopeMaterialFor } from "@/components/marketing/TemplateGallery";
 import { CinematicEnvelope, type EnvelopeScene } from "@/components/marketing/CinematicEnvelope";
 import { LOOKS, type LookKey } from "@/lib/looks";
+import { ReliefEnvelope } from "@/components/einladung/relief/ReliefEnvelope";
 
 // Alte Vorlagen ohne gewaehlten Look: Material-Familien, fuer die es ein
 // Oeffnungs-Video gibt. Alle anderen behalten die CSS-Animation unten.
-const ENVELOPE_SCENES: Record<string, EnvelopeScene> = {
+const ENVELOPE_SCENES: Record<string, EnvelopeScene | undefined> = {
   "/assets/envelope-materials/bordeaux-gold-real.jpg": LOOKS.bordeaux.scene,
   "/assets/envelope-materials/ivory-gold.jpg": LOOKS.creme.scene,
   "/assets/envelope-materials/navy-gold.jpg": LOOKS.nachtblau.scene,
@@ -24,6 +25,8 @@ type EnvelopeOpenProps = {
   category?: string;
   // Gewaehlter Look der Paar-Seite: bestimmt den Umschlag direkt.
   look?: LookKey;
+  // Anfangsbuchstaben fuers Wachssiegel der Relief-Looks (Braut, Braeutigam).
+  initials?: [string, string];
   children: ReactNode;
 };
 
@@ -31,6 +34,14 @@ type EnvelopeOpenProps = {
 // passendem Material laeuft die bildschirmfuellende Oeffnung, sonst die
 // CSS-Animation.
 export function EnvelopeOpen(props: EnvelopeOpenProps) {
+  const relief = props.look ? LOOKS[props.look].relief : undefined;
+  if (relief) {
+    return (
+      <ReliefEnvelope relief={relief} initials={props.initials ?? ["E", "J"]}>
+        {props.children}
+      </ReliefEnvelope>
+    );
+  }
   const material = envelopeMaterialFor(props, props.category);
   const scene = props.look ? LOOKS[props.look].scene : ENVELOPE_SCENES[material.photo];
   return scene ? <CinematicEnvelope scene={scene}>{props.children}</CinematicEnvelope> : <CssEnvelope {...props} />;
@@ -104,6 +115,8 @@ function CssEnvelope({
             className={`envelope-box${phase === "opening" ? " is-opening" : ""}`}
             onClick={handleOpen}
             aria-label="Umschlag öffnen"
+            data-envelope-open
+            data-envelope-stage
           >
             <div
               className="envelope-body"

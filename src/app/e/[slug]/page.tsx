@@ -42,8 +42,10 @@ import { AI_CONSENT_GENERAL_TEXT } from "@/lib/ai-consent";
 import { ADDONS_FOR_FEATURES, eventHasFeature, hasPaidPhotoAddOn, PHOTO_ADDON_FEATURES } from "@/lib/event-features";
 import { activeSectionOrder, sectionOrderIndex as sectionOrderIndexFn } from "@/lib/section-order";
 import { ReorderableSection } from "@/components/public/ReorderableSection";
-import { LOOKS, lookKeyFrom } from "@/lib/looks";
-import { CoupleBackdrop, CoupleHero, CountdownSection } from "@/components/einladung/CouplePage";
+import { LOOKS, lookKeyFrom, reliefVars } from "@/lib/looks";
+import { CoupleBackdrop, CoupleHero, CountdownSection, ScratchSection } from "@/components/einladung/CouplePage";
+import { PaperHero, PaperNames } from "@/components/einladung/relief/PaperHero";
+import { initialsFrom, splitNames } from "@/components/einladung/relief/names";
 import { script as lookScript, serif as lookSerif } from "@/components/einladung/fonts";
 
 type TemplateColors = { primary: string; accent: string; background: string };
@@ -522,18 +524,26 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
       .find((part) => part.type === "timeZoneName")
       ?.value.replace("GMT", "") || "+01:00";
   const startsAt = `${eventDay}T${/^\d{2}:\d{2}$/.test(event.eventTime ?? "") ? event.eventTime : "00:00"}:00${berlinOffset}`;
-  const lookHero = (
-    <CoupleHero
+  const lookDate = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(event.eventDate);
+  const lookDetail = [
+    new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" }).format(event.eventDate),
+    event.eventTime ? `${event.eventTime} Uhr` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  // Relief-Looks: Karte mit Bogenrahmen statt Foto, Namen untereinander.
+  const relief = look?.relief;
+  const titleNames = splitNames(event.title);
+  const lookHero = relief ? (
+    <PaperHero
+      art={relief.art}
       intro={eventLabelText}
-      title={event.title}
-      dateText={new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(event.eventDate)}
-      detail={[
-        new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" }).format(event.eventDate),
-        event.eventTime ? `${event.eventTime} Uhr` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")}
+      title={titleNames ? <PaperNames one={titleNames[0]} two={titleNames[1]} /> : event.title}
+      dateText={lookDate}
+      detail={lookDetail}
     />
+  ) : (
+    <CoupleHero intro={eventLabelText} title={event.title} dateText={lookDate} detail={lookDetail} />
   );
   // Steuert, ob der bisherige separate Titelbild-Banner (order:3 weiter
   // unten) ausgeblendet bleibt, weil EventHero das Foto bereits selbst als
@@ -636,13 +646,12 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
 
   return (
     <main
-      className={look ? `iv-page look-page ${lookSerif.className}` : "iv-page"}
+      className={look ? `iv-page look-page${relief ? " look-paper" : ""} ${lookSerif.className}` : "iv-page"}
       style={{
         minHeight: "100vh",
         color: colors.primary,
         fontFamily: look ? lookSerif.style.fontFamily : "var(--font-body)",
         backgroundColor: colors.background,
-        backgroundImage: look ? undefined : pageBackground,
         backgroundSize: !look && cardImageUrl ? "cover" : undefined,
         backgroundPosition: !look && cardImageUrl ? "center" : undefined,
         backgroundAttachment: !look && cardImageUrl ? "fixed" : undefined,
@@ -660,6 +669,8 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
         // Betrifft die ganze Seite, nicht nur diese Aenderung — siehe Bericht.
         overflowX: "hidden",
         ["--look-veil" as string]: look?.colors.background,
+        ...(relief ? reliefVars(relief) : {}),
+        backgroundImage: relief ? `url(${relief.art}/paper.webp)` : look ? undefined : pageBackground,
       }}
     >
       {isOwner && event.status !== "PUBLISHED" && (
@@ -668,7 +679,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
         </div>
       )}
 
-      {look && <CoupleBackdrop photoUrl={event.coverImage?.url} />}
+      {look && !relief && <CoupleBackdrop photoUrl={event.coverImage?.url} />}
 
       <section
         style={
@@ -685,7 +696,13 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           // Im Dashboard direkt die Seite zeigen, ohne Umschlag.
           lookHero
         ) : look ? (
-          <EnvelopeOpen look={lookKey ?? undefined} background={look.envelope.background} accent={look.envelope.accent} primary={look.envelope.primary}>
+          <EnvelopeOpen
+            look={lookKey ?? undefined}
+            initials={initialsFrom(event.title)}
+            background={look.envelope.background}
+            accent={look.envelope.accent}
+            primary={look.envelope.primary}
+          >
             {lookHero}
           </EnvelopeOpen>
         ) : envelopeImages ? (
@@ -701,6 +718,12 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
         <CameraSection style={{ order: 2 }}>
           <CountdownSection startsAt={startsAt} />
         </CameraSection>
+      )}
+
+      {relief && event.coverImage && (
+        <div style={{ order: 2 }}>
+          <ScratchSection photoUrl={event.coverImage.url} relief={relief} />
+        </div>
       )}
 
       {(editMode || event.coupleLeftName || event.coupleLeftBio || event.coupleRightName || event.coupleRightBio) && (

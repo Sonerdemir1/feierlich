@@ -58,7 +58,17 @@ function mirrored(polygon: string, half = false) {
   return half ? fmt([[50, 0], ...chain, center]) : fmt([[0, 0], ...chain, center, ...left]);
 }
 
-export function CinematicEnvelope({ scene, children, onOpened }: { scene: EnvelopeScene; children: ReactNode; onOpened?: () => void }) {
+export function CinematicEnvelope({
+  scene,
+  children,
+  onOpened,
+  tapLabel = "Zum Öffnen antippen",
+}: {
+  scene: EnvelopeScene;
+  children: ReactNode;
+  onOpened?: () => void;
+  tapLabel?: string;
+}) {
   const [phase, setPhase] = useState<Phase>("closed");
   const [lit, setLit] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -122,8 +132,8 @@ export function CinematicEnvelope({ scene, children, onOpened }: { scene: Envelo
   return (
     <div ref={wrapRef} className={`cine-wrap is-${phase}`}>
       {phase !== "done" && (
-        <div className="cine-stage" style={{ background: scene.tone }}>
-          <button type="button" className="cine-media" onClick={open} aria-label="Umschlag öffnen">
+        <div className="cine-stage" data-envelope-stage style={{ background: scene.tone }}>
+          <button type="button" className="cine-media" onClick={open} aria-label="Umschlag öffnen" data-envelope-open>
             {scene.video === undefined ? (
               <span className="env-box">
                 {/* eslint-disable-next-line @next/next/no-img-element -- Umschlagfoto, deckungsgleich mit der Lasche */}
@@ -169,7 +179,7 @@ export function CinematicEnvelope({ scene, children, onOpened }: { scene: Envelo
                 <img className={`cine-poster${moving ? " is-hidden" : ""}`} src={scene.poster} alt="" />
               </>
             )}
-            {phase === "closed" && <span className="cine-hint">Zum Öffnen antippen</span>}
+            {phase === "closed" && <span className="cine-hint">{tapLabel}</span>}
           </button>
           <span className={`cine-light${lit || phase === "revealing" ? " is-on" : ""}`} aria-hidden="true" />
           {phase !== "revealing" && (
