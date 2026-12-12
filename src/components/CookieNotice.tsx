@@ -48,6 +48,7 @@ export function CookieNotice() {
 
   return (
     <div
+      className="cookie-notice"
       role="region"
       aria-label="Cookie-Hinweis"
       style={{

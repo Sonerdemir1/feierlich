@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { EventTypePicker } from "./EventTypePicker";
 import { LookChoice } from "./LookChoice";
-import type { LookKey } from "@/lib/looks";
+import { LOOKS, LookKey } from "@/lib/looks";
 import { createEvent, suggestEventDescription } from "@/app/dashboard/events/actions";
 import { AI_BUDGET_EXCEEDED_MESSAGE } from "@/lib/ai-budget-constants";
 import { PlaceAutocompleteInput } from "./PlaceAutocompleteInput";
@@ -95,6 +95,11 @@ export function NewEventWizard({
               onChange={(e) => setTitle(e.target.value)}
               style={{ padding: "12px 14px", border: "1px solid var(--line)", background: "var(--ivory-2)", fontSize: 13.5 }}
             />
+            {look && LOOKS[look as LookKey]?.relief && (
+              <span style={{ fontSize: 12 }}>
+                Im Wachssiegel stehen die Anfangsbuchstaben: Schreibt zuerst die Braut, z. B. &bdquo;Elif &amp; Jonas&ldquo;.
+              </span>
+            )}
           </label>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <label style={{ flex: "1 1 150px", display: "flex", flexDirection: "column", gap: 6, fontSize: 13, color: "var(--ink-soft)" }}>

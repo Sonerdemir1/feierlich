@@ -82,6 +82,8 @@ export function EnvelopeReveal({
     <button
       type="button"
       onClick={handleStart}
+      data-envelope-open
+      data-envelope-stage={step === 0 ? "" : undefined}
       aria-disabled={step !== 0}
       aria-label="Umschlag öffnen"
       aria-live="polite"

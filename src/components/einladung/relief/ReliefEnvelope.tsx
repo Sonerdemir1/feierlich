@@ -71,7 +71,7 @@ export function ReliefEnvelope({
   return (
     <div className={styles.wrap} data-relief={phase}>
       {phase !== "done" && (
-        <div className={styles.stage} style={{ ["--paper" as string]: relief.paper, ["--ink" as string]: relief.ink }}>
+        <div className={styles.stage} data-envelope-stage style={{ ["--paper" as string]: relief.paper, ["--ink" as string]: relief.ink }}>
           <div className={styles.box}>
             <div className={styles.art}>
               <div className={styles.curtain} aria-hidden="true">
@@ -86,7 +86,7 @@ export function ReliefEnvelope({
                 {/* eslint-disable-next-line @next/next/no-img-element -- Schleife */}
                 <img className={styles.bow} src={src("bow")} alt="" />
               </div>
-              <button type="button" className={styles.envelope} onClick={open} aria-label="Umschlag öffnen">
+              <button type="button" className={styles.envelope} onClick={open} aria-label="Umschlag öffnen" data-envelope-open>
                 {/* eslint-disable-next-line @next/next/no-img-element -- Umschlag ohne Lasche */}
                 <img className={styles.body} src={src("body")} alt="" />
                 <span className={styles.flap}>

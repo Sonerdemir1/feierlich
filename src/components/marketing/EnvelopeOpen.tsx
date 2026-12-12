@@ -115,6 +115,8 @@ function CssEnvelope({
             className={`envelope-box${phase === "opening" ? " is-opening" : ""}`}
             onClick={handleOpen}
             aria-label="Umschlag öffnen"
+            data-envelope-open
+            data-envelope-stage
           >
             <div
               className="envelope-body"

@@ -9,7 +9,8 @@ import { initialsFrom } from "@/components/einladung/relief/names";
 import { SAMPLE } from "../sample";
 
 // Scrollt von selbst durch die Seite, bis jemand sie beruehrt.
-export function Preview({ look, veil, photoUrl }: { look: LookKey; veil: string; photoUrl: string }) {
+export function Preview({ look, veil, photoUrl, tr = false }: { look: LookKey; veil: string; photoUrl: string; tr?: boolean }) {
+  const tapLabel = tr ? "Açmak için dokunun" : undefined;
   // Erst der geschlossene Umschlag zum Antippen, danach scrollt die Seite von selbst.
   const [opened, setOpened] = useState(false);
   useEffect(() => {
@@ -69,18 +70,17 @@ export function Preview({ look, veil, photoUrl }: { look: LookKey; veil: string;
   const nameOne = names?.[0] || SAMPLE.nameOne;
   const nameTwo = names?.[1] || SAMPLE.nameTwo;
   const page = <CouplePage data={{ ...SAMPLE, nameOne, nameTwo, photoUrl }} demo veil={veil} relief={relief} />;
-  if (relief) {
-    return (
-      <ReliefEnvelope relief={relief} initials={initialsFrom(nameOne, nameTwo)} onOpened={onOpened}>
-        {page}
-      </ReliefEnvelope>
-    );
-  }
-  return scene ? (
-    <CinematicEnvelope scene={scene} onOpened={onOpened}>
+  // lang="tr" sorgt dafuer, dass Grossbuchstaben richtig werden (İÇİN statt IÇIN).
+  const content = relief ? (
+    <ReliefEnvelope relief={relief} initials={initialsFrom(nameOne, nameTwo)} onOpened={onOpened} tapLabel={tapLabel}>
+      {page}
+    </ReliefEnvelope>
+  ) : scene ? (
+    <CinematicEnvelope scene={scene} onOpened={onOpened} tapLabel={tapLabel}>
       {page}
     </CinematicEnvelope>
   ) : (
     page
   );
+  return tr ? <div lang="tr">{content}</div> : content;
 }

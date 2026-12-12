@@ -64,7 +64,7 @@ export function PhonePreview({
         <iframe
           key={`${look}-${round}`}
           ref={frameRef}
-          src={`/beispiel/vorschau?look=${look}`}
+          src={`/beispiel/vorschau?look=${look}${copy === PHONE_COPY.tr ? "&lang=tr" : ""}`}
           title={copy.frame}
         />
       </div>

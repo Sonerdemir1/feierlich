@@ -31,6 +31,7 @@ export function VideoEnvelope({ videoUrl, primary, children }: { videoUrl: strin
       <button
         type="button"
         onClick={handleTap}
+        data-envelope-stage
         aria-label="Video abspielen"
         style={{
           position: "relative",
