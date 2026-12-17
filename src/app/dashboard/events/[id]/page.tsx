@@ -31,6 +31,8 @@ import {
 import { createMenuItem, deleteMenuItem } from "./menu-actions";
 import { deleteMusicRequest } from "./music-requests-actions";
 import { checkInGuest } from "./checkin-actions";
+import { saveCameraSettings, developFilmNow } from "./film-actions";
+import { CameraTab } from "@/components/dashboard/panels/CameraTab";
 import { QrPrintDesignFields } from "@/components/dashboard/QrPrintDesignFields";
 import { saveQrDesignFields } from "./qr/actions";
 import { backgroundRemovalConfigured } from "@/lib/background-removal";
@@ -273,6 +275,21 @@ export default async function EventDetailPage({
   // NEBEN statt UNTER der (jetzt groesseren) Vorschau. Bleibt bewusst
   // dasselbe normale Server-Formular/dieselbe Server-Action wie vorher, nur
   // umpositioniert (Nutzer-Entscheidung: nicht entfernen, nur verschieben).
+  const cameraStats = await prisma.media.groupBy({ by: ["shooterKey"], where: { eventId: event.id, viaCamera: true }, _count: { _all: true } });
+  const cameraPanel = (
+    <CameraTab
+      cameraEnabled={event.cameraEnabled}
+      shotLimit={event.cameraShotLimit}
+      film={event}
+      shots={cameraStats.reduce((n, g) => n + g._count._all, 0)}
+      shooters={cameraStats.length}
+      cameraUrl={`https://${publicHost()}/e/${event.slug}/kamera`}
+      saveAction={saveCameraSettings.bind(null, event.id)}
+      developAction={developFilmNow.bind(null, event.id)}
+      hasGallery={hasPhotos}
+    />
+  );
+
   const detailsForm = (
     <form action={updateEventDetails.bind(null, event.id)} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, color: "var(--ink-soft)" }}>
@@ -536,6 +553,7 @@ export default async function EventDetailPage({
           aiTextConfigured={aiTextConfigured}
           aiTextAttemptsLeft={aiTextAttemptsLeft}
           detailsFormSlot={detailsForm}
+          cameraTabSlot={cameraPanel}
         />
       </div>
 
