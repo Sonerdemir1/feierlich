@@ -40,6 +40,10 @@ import { getEventWeather, weatherCodeInfo } from "@/lib/weather";
 import { submitRsvp, findSeat, uploadGalleryPhoto, setUploaderName, revokeGalleryMediaConsent, submitGuestbookEntry, submitMusicRequest, confirmCheckIn, checkInGuestByName } from "./actions";
 import { AI_CONSENT_GENERAL_TEXT } from "@/lib/ai-consent";
 import { ADDONS_FOR_FEATURES, eventHasFeature, hasPaidPhotoAddOn, PHOTO_ADDON_FEATURES } from "@/lib/event-features";
+import { isDeveloped, normalizeRevealMode } from "@/lib/film";
+import { FilmLocked } from "@/components/gallery/FilmLocked";
+import filmStyles from "@/components/gallery/polaroid.module.css";
+import { getLocale } from "@/lib/i18n";
 import { activeSectionOrder, sectionOrderIndex as sectionOrderIndexFn } from "@/lib/section-order";
 import { ReorderableSection } from "@/components/public/ReorderableSection";
 import { LOOKS, lookKeyFrom, reliefVars } from "@/lib/looks";
@@ -354,10 +358,20 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   const musicStatus = typeof sp.music === "string" ? sp.music : undefined;
   const musicError = typeof sp.musicError === "string" ? sp.musicError : undefined;
 
+  const filmMode = normalizeRevealMode(event.revealMode);
+  const filmDeveloped = isOwner || isDeveloped(event);
+  const filmLocked = event.cameraEnabled && !filmDeveloped;
+  const waitingShots = filmLocked ? await prisma.media.count({ where: { eventId: event.id, viaCamera: true } }) : 0;
+  const locale = await getLocale();
+
   const [galleryItems, guestbookEntries, wishlistItems, weddingPartyMembers, menuItems] = await Promise.all([
     isModuleOn("gallery") && hasGalleryAccess
       ? prisma.galleryItem.findMany({
-          where: { eventId: event.id, status: "APPROVED" },
+          // Einwegkamera: Bilder aus der Kamera bleiben unter Verschluss, bis der
+          // Film entwickelt ist (nur die Gastgeber sehen sie vorher). Die
+          // Auswahl passiert HIER in der Datenbank-Abfrage — ein versteckter
+          // Eintrag verlaesst den Server gar nicht erst.
+          where: { eventId: event.id, status: "APPROVED", ...(filmDeveloped ? {} : { media: { viaCamera: false } }) },
           include: { media: { include: { photoTags: { include: { guest: true } } } } },
           orderBy: { createdAt: "desc" },
           take: 24,
@@ -411,6 +425,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
     mediaId: item.mediaId,
     url: item.media.url,
     type: item.media.type,
+    uploaderName: item.media.uploaderName,
     tags: item.media.photoTags.map((pt) => ({ id: pt.guest.id, firstName: pt.guest.firstName })),
   }));
 
@@ -1456,8 +1471,44 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
             Download zusammengestellt werden.
           </div>
 
-          {galleryPhotos.length > 0 && (
-            <PhotoWall eventId={event.id} photos={galleryPhotos} taggedGuests={taggedGuests} colors={colors} />
+          {event.cameraEnabled && (
+            <a href={`/e/${event.slug}/kamera${uploadTable ? `?tisch=${uploadTable.id}` : ""}`} className={filmStyles.cameraCard} style={{ color: colors.primary }}>
+              <svg className={filmStyles.cameraIcon} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="5" y="14" width="38" height="25" rx="5" stroke="currentColor" strokeWidth="2.4" />
+                <path d="M16 14l2.5-5h11L32 14" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+                <circle cx="24" cy="26.5" r="7" stroke="currentColor" strokeWidth="2.4" />
+                <circle cx="36" cy="20" r="1.6" fill="currentColor" />
+              </svg>
+              <div>
+                <b>{locale === "tr" ? "Tek kullanımlık kamera" : "Einwegkamera"}</b>
+                <span>
+                  {locale === "tr"
+                    ? `${event.cameraShotLimit} fotoğraf hakkın var. Düğünden sonra film develope edilir.`
+                    : `Du hast ${event.cameraShotLimit} Bilder. Nach der Feier wird der Film entwickelt.`}
+                </span>
+              </div>
+            </a>
+          )}
+
+          {isOwner && event.cameraEnabled && filmMode !== "instant" && !isDeveloped(event) && (
+            <p style={{ textAlign: "center", fontSize: 12, opacity: 0.7, marginBottom: 14 }}>
+              Nur ihr seht die Kamerabilder schon. Für Gäste ist der Film noch nicht entwickelt.
+            </p>
+          )}
+
+          {filmLocked && filmMode !== "instant" ? (
+            <FilmLocked count={waitingShots} mode={filmMode === "scheduled" ? "scheduled" : "manual"} revealAt={event.revealAt} lang={locale === "tr" ? "tr" : "de"} />
+          ) : (
+            galleryPhotos.length > 0 && (
+              <PhotoWall
+                eventId={event.id}
+                photos={galleryPhotos}
+                taggedGuests={taggedGuests}
+                colors={colors}
+                develop={event.cameraEnabled && filmMode !== "instant" && isDeveloped(event)}
+                lang={locale === "tr" ? "tr" : "de"}
+              />
+            )
           )}
 
           <div style={{ border: `1px solid ${colors.accent}55`, padding: "22px 24px", textAlign: "center" }}>

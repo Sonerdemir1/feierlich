@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isDeveloped } from "@/lib/film";
 
 // Gemeinsam genutzt von live/[eventId]/page.tsx (Erstladung) und
 // live/[eventId]/photos/route.ts (Polling danach) — dieselbe Abfrage,
@@ -8,8 +9,12 @@ import { prisma } from "@/lib/prisma";
 // bereits verhindert, dass unmoderierte Fotos auf der Wand landen (siehe
 // Fund in der Bestandsaufnahme zur Live-Wand-Vereinfachung).
 export async function getLiveWallPhotos(eventId: string) {
+  // Einwegkamera: solange der Film nicht entwickelt ist, zeigt die Wand keine
+  // Kamerabilder (normale Uploads wie bisher).
+  const film = await prisma.event.findUnique({ where: { id: eventId }, select: { revealMode: true, revealAt: true, revealedAt: true } });
+  const developed = film ? isDeveloped(film) : true;
   const items = await prisma.galleryItem.findMany({
-    where: { eventId, status: "APPROVED", media: { type: "IMAGE" } },
+    where: { eventId, status: "APPROVED", media: { type: "IMAGE", ...(developed ? {} : { viaCamera: false }) } },
     include: { media: true },
     orderBy: { createdAt: "desc" },
     take: 60,
