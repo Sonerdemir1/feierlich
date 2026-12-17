@@ -32,6 +32,7 @@ export function PhotoWall({
 }) {
   const [selectedGuestId, setSelectedGuestId] = useState<string | null>(null);
   const wallRef = useRef<HTMLDivElement>(null);
+  const [findQuery, setFindQuery] = useState("");
   // "waiting": Bilder noch dunkel, "playing": entwickeln sich, "done": fertig.
   // Ohne develop (oder bei schon gesehener Entwicklung) sofort "done".
   const [phase, setPhase] = useState<"waiting" | "playing" | "done">(develop ? "waiting" : "done");
@@ -77,8 +78,33 @@ export function PhotoWall({
     ? photos.filter((p) => p.tags.some((t) => t.id === selectedGuestId))
     : photos;
 
+  const q = findQuery.trim().toLowerCase();
+  const shownGuests = q ? taggedGuests.filter((g) => g.firstName.toLowerCase().includes(q)) : taggedGuests;
+  const tr = lang === "tr";
+
   return (
     <>
+      {taggedGuests.length > 0 && (
+        <div style={{ maxWidth: 360, margin: "0 auto 12px", textAlign: "center" }}>
+          <label style={{ display: "block", fontSize: 12, marginBottom: 6, opacity: 0.8, color: colors.primary }} htmlFor="find-me">
+            {tr ? "Kendini bul: adını yaz" : "Finde dich: Namen eingeben"}
+          </label>
+          <input
+            id="find-me"
+            type="search"
+            value={findQuery}
+            onChange={(e) => setFindQuery(e.target.value)}
+            placeholder={tr ? "Adın…" : "Dein Name …"}
+            autoComplete="off"
+            style={{ width: "100%", padding: "11px 14px", fontSize: 16, border: `1px solid ${colors.accent}88`, background: "transparent", color: colors.primary, borderRadius: 999, textAlign: "center" }}
+          />
+          {q && shownGuests.length === 0 && (
+            <div style={{ fontSize: 12.5, marginTop: 8, opacity: 0.75, color: colors.primary }}>
+              {tr ? "Bu isimle işaretlenmiş fotoğraf yok." : "Zu diesem Namen gibt es noch keine markierten Bilder."}
+            </div>
+          )}
+        </div>
+      )}
       {taggedGuests.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 16 }}>
           <button
@@ -96,7 +122,7 @@ export function PhotoWall({
           >
             Alle anzeigen
           </button>
-          {taggedGuests.map((g) => (
+          {shownGuests.map((g) => (
             <button
               key={g.id}
               type="button"
