@@ -324,6 +324,18 @@ model Event {
   // Upload-Button (FileField-Label). Das echte Upload-Datenmodell
   // (GalleryMedia) bleibt unangetastet, nur die Beschriftungen werden
   // editierbar.
+  // Einwegkamera + "Film wird entwickelt" (Branch feature/einwegkamera).
+  // cameraEnabled: Gaeste duerfen im Browser fotografieren (/e/<slug>/kamera).
+  // cameraShotLimit: Bilder pro Gast (Geraet), serverseitig geprueft.
+  // revealMode: "instant" (sofort sichtbar, wie bisher) | "manual" (Paar
+  // schaltet frei) | "scheduled" (zu revealAt). revealedAt wird gesetzt, sobald
+  // manuell freigeschaltet wurde. revealMailSentAt verhindert Doppelversand.
+  cameraEnabled     Boolean   @default(false)
+  cameraShotLimit   Int       @default(25)
+  revealMode        String    @default("instant")
+  revealAt          DateTime?
+  revealedAt        DateTime?
+  revealMailSentAt  DateTime?
   galleryHeading    String?
   galleryHint       String?
   galleryButtonText String?
@@ -693,6 +705,10 @@ model Media {
   // upsert-basiertes "ersetzen beim erneuten Hochladen" pro (Entwurf, Art).
   anonymousDraftId String?
   draftKind        String?
+  // Einwegkamera: zufaelliger Schluessel pro Geraet (localStorage) zum Zaehlen
+  // der Bilder je Gast, viaCamera trennt Kamerabilder von normalen Uploads.
+  shooterKey       String?
+  viaCamera        Boolean          @default(false)
 
   event            Event?           @relation("EventMedia", fields: [eventId], references: [id], onDelete: Cascade)
   table            Table?           @relation(fields: [tableId], references: [id], onDelete: SetNull)
@@ -708,6 +724,7 @@ model Media {
   weddingPartyMemberFor WeddingPartyMember[]
 
   @@unique([anonymousDraftId, draftKind])
+  @@index([eventId, shooterKey])
 }
 
 model GuestbookEntry {

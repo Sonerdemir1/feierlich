@@ -4352,6 +4352,6 @@ html { scroll-padding-top: 84px; }
 
 /* Solange ein Umschlag geschlossen ist, verdeckt der Cookie-Hinweis nichts:
    er erscheint erst nach dem Oeffnen. */
-body:has([data-envelope-stage]) .cookie-notice { display: none !important; }
+body:has([data-envelope-stage], [data-hide-cookie]) .cookie-notice { display: none !important; }
 /* Der Hinweis liegt unten; solange er sichtbar ist, sitzt der Musik-Knopf oben. */
 body:has(.cookie-notice) .music-toggle { top: 16px; bottom: auto !important; }
