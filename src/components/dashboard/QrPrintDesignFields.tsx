@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { PRINT_SIZE_MM, QR_THEMES, type PrintSize, type QrTheme } from "@/lib/qr-design";
 import { FONT_OPTIONS } from "@/lib/fonts";
+import { LOOKS } from "@/lib/looks";
+import { CAMERA_CARD_LOOKS } from "@/lib/camera-card-looks";
 
 const selectStyle: React.CSSProperties = {
   padding: "10px 12px",
@@ -25,6 +27,7 @@ export function QrPrintDesignFields({
   initialAccentColor,
   initialInstructionsText,
   saveQrDesignFieldsAction,
+  cameraEnabled = false,
 }: {
   eventId: string;
   tables: { id: string; name: string }[];
@@ -33,8 +36,12 @@ export function QrPrintDesignFields({
   initialAccentColor: string;
   initialInstructionsText: string;
   saveQrDesignFieldsAction: (formData: FormData) => void;
+  // Wenn die Einwegkamera an ist, gibt es zusaetzlich das Kamera-Kaertchen.
+  cameraEnabled?: boolean;
 }) {
   const [tableId, setTableId] = useState("");
+  const [kind, setKind] = useState<"invite" | "camera">("invite");
+  const [cameraLook, setCameraLook] = useState<string>("elfenbein");
   const [size, setSize] = useState<PrintSize>("A6");
   // "gold-frame" (Zierrahmen mit Zweig-Icon) statt "classic" als Standard —
   // orientiert sich an der vom Kunden hochgeladenen Referenz (QR-CARD-Ordner)
@@ -56,7 +63,8 @@ export function QrPrintDesignFields({
   const [accentColor, setAccentColor] = useState(initialAccentColor);
   const [instructionsText, setInstructionsText] = useState(initialInstructionsText);
 
-  const previewSrc = `/dashboard/events/${eventId}/qr/design-preview?theme=${theme}&size=${size}${tableId ? `&tableId=${tableId}` : ""}${fontId ? `&fontId=${fontId}` : ""}${accentColor ? `&accent=${encodeURIComponent(accentColor)}` : ""}${instructionsText ? `&instructions=${encodeURIComponent(instructionsText)}` : ""}`;
+  const cameraQuery = kind === "camera" ? `&kind=camera&look=${cameraLook}` : "";
+  const previewSrc = `/dashboard/events/${eventId}/qr/design-preview?theme=${theme}&size=${size}${cameraQuery}${tableId ? `&tableId=${tableId}` : ""}${fontId ? `&fontId=${fontId}` : ""}${accentColor ? `&accent=${encodeURIComponent(accentColor)}` : ""}${instructionsText ? `&instructions=${encodeURIComponent(instructionsText)}` : ""}`;
   const downloadSrc = `${previewSrc}&download=1`;
 
   return (
@@ -68,8 +76,23 @@ export function QrPrintDesignFields({
           Container ueber den Viewport-Rand hinaus (dokument-weiter
           horizontaler Scroll, live mit Playwright bei 375px nachgewiesen). */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, rowGap: 10, flex: "1 1 320px", minWidth: 0 }}>
+        {cameraEnabled && (
+          <select value={kind} onChange={(e) => setKind(e.target.value as "invite" | "camera")} style={selectStyle} aria-label="Art der Karte">
+            <option value="invite">QR-Karte zur Einladung</option>
+            <option value="camera">Einwegkamera-Kärtchen</option>
+          </select>
+        )}
+        {kind === "camera" && (
+          <select value={cameraLook} onChange={(e) => setCameraLook(e.target.value)} style={selectStyle} aria-label="Farbe des Kärtchens">
+            {CAMERA_CARD_LOOKS.map((k) => (
+              <option key={k} value={k}>
+                {LOOKS[k].name}
+              </option>
+            ))}
+          </select>
+        )}
         <select value={tableId} onChange={(e) => setTableId(e.target.value)} style={selectStyle}>
-          <option value="">Allgemeine Einladungsseite</option>
+          <option value="">{kind === "camera" ? "Ohne Tisch (für alle)" : "Allgemeine Einladungsseite"}</option>
           {tables.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
@@ -83,6 +106,7 @@ export function QrPrintDesignFields({
             </option>
           ))}
         </select>
+        {kind === "invite" && (
         <select value={theme} onChange={(e) => setTheme(e.target.value as QrTheme)} style={selectStyle}>
           {QR_THEMES.map((t) => (
             <option key={t.id} value={t.id}>
@@ -90,6 +114,8 @@ export function QrPrintDesignFields({
             </option>
           ))}
         </select>
+        )}
+        {kind === "invite" && (
         <select value={fontId} onChange={(e) => setFontId(e.target.value)} style={selectStyle}>
           <option value="">Schriftart wie Einladung</option>
           {FONT_OPTIONS.map((f) => (
@@ -98,6 +124,7 @@ export function QrPrintDesignFields({
             </option>
           ))}
         </select>
+        )}
         <a
           href={downloadSrc}
           download

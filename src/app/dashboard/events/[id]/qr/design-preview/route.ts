@@ -2,6 +2,8 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { buildQrDesignSvg, type PrintSize, type QrTheme } from "@/lib/qr-design";
 import { safeQrColorsFromEvent } from "@/lib/qr";
+import { buildCameraCardSvg } from "@/lib/camera-card";
+import { cameraCardLookFrom } from "@/lib/camera-card-looks";
 
 // Live-Vorschau fuer das Karten-Design auf der Event-Hauptseite (Theme/
 // Groesse/Tisch per Query-Param) — spiegelt exakt die Parameter, die
@@ -33,6 +35,30 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const instructionsParam = url.searchParams.get("instructions");
 
   const baseUrl = `${url.protocol}//${url.host}`;
+
+  // Tisch-Kaertchen der Einwegkamera (eigenes Layout in den Farben der Relief-Einladungen).
+  if (url.searchParams.get("kind") === "camera") {
+    if (!event.cameraEnabled) return new Response("Die Einwegkamera ist nicht eingeschaltet.", { status: 400 });
+    const camTable = tableId ? await prisma.table.findFirst({ where: { id: tableId, eventId: id } }) : null;
+    if (tableId && !camTable) return new Response("Tisch nicht gefunden.", { status: 404 });
+    const svg = await buildCameraCardSvg({
+      size,
+      look: cameraCardLookFrom(url.searchParams.get("look")),
+      title: event.title,
+      tableName: camTable?.name,
+      shotLimit: event.cameraShotLimit,
+      targetUrl: `${baseUrl}/e/${event.slug}/kamera${camTable ? `?tisch=${camTable.id}` : ""}`,
+    });
+    const download = url.searchParams.get("download") === "1";
+    return new Response(svg, {
+      headers: {
+        "Content-Type": "image/svg+xml",
+        "Cache-Control": "no-store",
+        ...(download ? { "Content-Disposition": `attachment; filename="kamera-kaertchen-${size.toLowerCase()}-${event.slug}.svg"` } : {}),
+      },
+    });
+  }
+
   let targetUrl: string;
   let title: string;
   let subtitle: string;

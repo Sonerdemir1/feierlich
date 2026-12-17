@@ -941,6 +941,7 @@ export default async function EventDetailPage({
           initialAccentColor={event.qrAccentColor ?? ""}
           initialInstructionsText={event.qrInstructionsText ?? ""}
           saveQrDesignFieldsAction={saveQrDesignFields.bind(null, event.id)}
+          cameraEnabled={event.cameraEnabled}
         />
 
         <details style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--line)" }}>

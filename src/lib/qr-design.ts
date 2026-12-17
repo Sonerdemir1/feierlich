@@ -47,7 +47,7 @@ export function printOrderPriceCents(size: PrintSize, quantity: number): number 
   return Math.round(PRINT_PRICE_CENTS[size] * quantity * (1 - tier.discount));
 }
 
-function escapeXml(s: string): string {
+export function escapeXml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
@@ -55,7 +55,7 @@ function escapeXml(s: string): string {
 // wird hier als verschachteltes <svg> in die groessere Design-Vorlage
 // eingebettet (SVG unterstuetzt das nativ), statt es per Rasterbild/base64
 // einzubinden.
-function extractQrInner(svg: string): { viewBox: string; inner: string } {
+export function extractQrInner(svg: string): { viewBox: string; inner: string } {
   const viewBoxMatch = svg.match(/viewBox="([^"]+)"/);
   const innerMatch = svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/);
   return {
