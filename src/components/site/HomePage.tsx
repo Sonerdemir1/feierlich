@@ -106,7 +106,7 @@ const EXTRA = {
 export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
   const t = homepageCopy[locale];
   const x = EXTRA[locale];
-  const trustLine = [photoVideoAddOn ? `${eur.format(photoVideoAddOn.priceCents / 100)} ${x.once}` : null, ...x.trust].filter(Boolean).join(" · ");
+  const trustLine = [photoVideoAddOn ? `${locale === "tr" ? "Fotoğraf ve video" : "Fotos & Videos"}: ${eur.format(photoVideoAddOn.priceCents / 100)} ${x.once}` : null, ...x.trust].filter(Boolean).join(" · ");
 
   return (
     <div className={styles.page}>
