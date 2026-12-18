@@ -118,8 +118,8 @@ export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
     <div className={styles.page}>
       <SiteHeader locale={locale} />
       <PhotoHero lang={locale === "tr" ? "tr" : "de"} trust={trustLine} />
-      <PhotoStory lang={locale === "tr" ? "tr" : "de"} />
       <HeroPhone copy={x.phoneHero} trust={trustLine} locale={locale} />
+      <PhotoStory lang={locale === "tr" ? "tr" : "de"} />
 
       <section className={`${styles.band} ${styles.sand}`} id="vorlagen">
         <h2 className={styles.title}>{t.vorlagen.heading}</h2>

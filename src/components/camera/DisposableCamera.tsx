@@ -13,6 +13,9 @@ const TEXT = {
     kicker: "Einwegkamera",
     intro: (n: number) => `Du hast ${n} Bilder. Mach Fotos von allem, was dir gefällt. Nach der Feier werden alle Filme gemeinsam entwickelt.`,
     start: "Kamera öffnen",
+    introInstant: (n: number) => `Du hast ${n} Bilder. Mach Fotos von allem, was dir gefällt. Sie erscheinen gleich in der Galerie.`,
+    privacyInstant: "Deine Bilder sind für alle Gäste dieser Feier sichtbar. Mehr dazu in der",
+    fullTextInstant: "Danke fürs Mitmachen! Alle Bilder findet ihr in der Galerie.",
     privacy: "Deine Bilder sehen zuerst nur die Gastgeber. Mehr dazu in der",
     privacyLink: "Datenschutzerklärung",
     left: "noch",
@@ -32,6 +35,9 @@ const TEXT = {
     kicker: "Tek kullanımlık kamera",
     intro: (n: number) => `${n} fotoğraf hakkın var. Beğendiğin her anı çek. Düğünden sonra tüm filmler birlikte develope edilecek.`,
     start: "Kamerayı aç",
+    introInstant: (n: number) => `${n} fotoğraf hakkın var. Beğendiğin her anı çek. Fotoğraflar hemen galeride görünür.`,
+    privacyInstant: "Fotoğraflarını bu düğünün tüm misafirleri görebilir. Ayrıntılar:",
+    fullTextInstant: "Katıldığın için teşekkürler! Tüm fotoğraflar galeride.",
     privacy: "Fotoğraflarını önce sadece ev sahipleri görür. Ayrıntılar:",
     privacyLink: "Gizlilik politikası",
     left: "kalan",
@@ -69,6 +75,7 @@ export function DisposableCamera({
   table,
   lang = "de",
   cameraStyle,
+  instant = false,
 }: {
   slug: string;
   title: string;
@@ -76,6 +83,8 @@ export function DisposableCamera({
   table?: string;
   lang?: Lang;
   cameraStyle?: string;
+  // true = Bilder erscheinen sofort (kein verschlossener Film).
+  instant?: boolean;
 }) {
   const t = TEXT[lang];
   const look = cameraStyleFrom(cameraStyle);
@@ -268,9 +277,9 @@ export function DisposableCamera({
           <span className={styles.model}>{look.name[lang]}</span>
           <div className={styles.big}>{counter}</div>
           <h1>{title}</h1>
-          <p>{t.intro(left)}</p>
+          <p>{instant ? t.introInstant(left) : t.intro(left)}</p>
           <button type="button" className={styles.primary} onClick={() => openCamera("environment")}>{t.start}</button>
-          <span className={styles.small}>{t.privacy} <a href="/datenschutz">{t.privacyLink}</a>.</span>
+          <span className={styles.small}>{instant ? t.privacyInstant : t.privacy} <a href="/datenschutz">{t.privacyLink}</a>.</span>
         </div>
       )}
 
@@ -278,7 +287,7 @@ export function DisposableCamera({
         <div className={styles.panel}>
           <div className={styles.stack} aria-hidden="true"><i /><i /><i /></div>
           <h1>{t.fullTitle}</h1>
-          <p>{t.fullText}</p>
+          <p>{instant ? t.fullTextInstant : t.fullText}</p>
           <a className={styles.primary} href={back}>{t.back}</a>
         </div>
       )}

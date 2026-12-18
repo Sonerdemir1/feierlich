@@ -1483,8 +1483,8 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
                 <b>{locale === "tr" ? "Tek kullanımlık kamera" : "Einwegkamera"}</b>
                 <span>
                   {locale === "tr"
-                    ? `${event.cameraShotLimit} fotoğraf hakkın var. Düğünden sonra film develope edilir.`
-                    : `Du hast ${event.cameraShotLimit} Bilder. Nach der Feier wird der Film entwickelt.`}
+                    ? `${event.cameraShotLimit} fotoğraf hakkın var. ${filmMode === "instant" ? "Fotoğraflar hemen görünür." : "Düğünden sonra film develope edilir."}`
+                    : `Du hast ${event.cameraShotLimit} Bilder. ${filmMode === "instant" ? "Sie erscheinen gleich in der Galerie." : "Nach der Feier wird der Film entwickelt."}`}
                 </span>
               </div>
             </a>

@@ -29,22 +29,21 @@ const COPY = {
     ghost: "So funktioniert es",
     left: "noch",
     steps: [
-      ["Karte aufstellen", "Ihr druckt eure Tischkarten und stellt sie hin."],
-      ["Scannen und knipsen", "Die Kamera öffnet sich im Browser. Jeder hat eine feste Zahl an Bildern."],
-      ["Film entwickeln", "Nach der Feier schaltet ihr frei, und alle sehen die Bilder."],
+      ["Karte aufstellen", "Ihr ladet eure Tischkarten mit eigenem QR-Code herunter, druckt sie aus und stellt auf jeden Tisch eine."],
+      ["Scannen und knipsen", "Der Gast scannt mit der Handy-Kamera und fotografiert direkt im Browser. Jeder hat eine feste Zahl an Bildern, zum Beispiel 25."],
+      ["Film entwickeln", "Während der Feier bleiben die Bilder geheim. Danach schaltet ihr sie frei, und alle sehen sie auf eurer Seite."],
     ],
     camTitle: "Sucht euch eure",
     camAccent: "Kamera aus.",
-    camText: "Vier Modelle, vier Bild-Looks. Tippt eines an und seht, wie die Fotos eurer Gäste aussehen.",
+    camText: "Ihr wählt ein Modell für eure Feier. Alle Gäste fotografieren dann in diesem Look, ohne etwas einstellen zu müssen. Tippt ein Modell an und seht den Unterschied.",
     cardTitle: "Tischkarten,",
     cardAccent: "passend zu eurem Stil.",
-    cardText: "Mit euren Namen und eurem eigenen QR-Code. Herunterladen, ausdrucken, aufstellen.",
+    cardText: "Die Karte sagt euren Gästen in drei Zeilen, was zu tun ist. Sie trägt eure Namen, auf Wunsch die Tischnummer und euren eigenen QR-Code. Ihr wählt die Farbe und druckt in A6, A5 oder A4.",
     devTitle: "Am Morgen danach:",
     devAccent: "Film entwickeln.",
-    devText: "Bis dahin bleibt jedes Bild geheim. Probiert es aus.",
-    devButton: "Film jetzt entwickeln",
-    devAgain: "Nochmal ansehen",
-    invite: "Und dazu, wenn ihr möchtet: eure Einladung",
+    devText: "Wie bei einem echten Film seht ihr die Bilder erst später. Ihr entscheidet: per Knopfdruck oder zu einer festen Uhrzeit. Dann bekommt ihr eine E-Mail, und eure Gäste sehen die Fotos.",
+    devAgain: "Nochmal entwickeln",
+    invite: "Oder alles zusammen: Einladung und Fotos",
   },
   tr: {
     badge: "Düğününüzün fotoğraf ve videoları",
@@ -55,22 +54,21 @@ const COPY = {
     ghost: "Nasıl çalışır?",
     left: "kalan",
     steps: [
-      ["Kartı yerleştirin", "Masa kartlarınızı yazdırıp masalara koyun."],
-      ["Okut ve çek", "Kamera tarayıcıda açılır. Herkesin belirli sayıda fotoğraf hakkı var."],
-      ["Filmi develope edin", "Düğünden sonra açın, herkes fotoğrafları görsün."],
+      ["Kartı yerleştirin", "Size özel QR kodlu masa kartlarını indirin, yazdırın ve her masaya bir tane koyun."],
+      ["Okut ve çek", "Misafir telefonuyla kodu okutur ve doğrudan tarayıcıda fotoğraf çeker. Herkesin belirli sayıda hakkı var, örneğin 25."],
+      ["Filmi develope edin", "Düğün boyunca fotoğraflar gizli kalır. Sonra siz açarsınız ve herkes sayfanızda görür."],
     ],
     camTitle: "Kameranızı",
     camAccent: "seçin.",
-    camText: "Dört model, dört farklı görünüm. Birine dokunun, fotoğrafların nasıl görüneceğini görün.",
+    camText: "Düğününüz için bir model seçin. Tüm misafirler hiçbir ayar yapmadan bu görünümle çeker. Bir modele dokunun ve farkı görün.",
     cardTitle: "Masa kartları,",
     cardAccent: "tarzınıza uygun.",
-    cardText: "İsimleriniz ve size özel QR kodla. İndirin, yazdırın, masaya koyun.",
+    cardText: "Kart, misafirlere üç satırda ne yapacaklarını anlatır. İsimleriniz, isterseniz masa numarası ve size özel QR kod üzerinde. Rengi seçin, A6, A5 veya A4 yazdırın.",
     devTitle: "Ertesi sabah:",
     devAccent: "filmi develope edin.",
-    devText: "O zamana kadar her fotoğraf gizli kalır. Deneyin.",
-    devButton: "Filmi develope et",
-    devAgain: "Tekrar izle",
-    invite: "İsterseniz yanında: davetiyeniz",
+    devText: "Gerçek filmdeki gibi fotoğrafları sonra görürsünüz. Siz karar verin: tek tuşla ya da belirlediğiniz saatte. Ardından size e-posta gelir ve misafirler fotoğrafları görür.",
+    devAgain: "Tekrar develope et",
+    invite: "Ya da hepsi birlikte: davetiye ve fotoğraflar",
   },
 } as const;
 
@@ -210,7 +208,27 @@ const DEVELOP = ["gaeste-wunderkerzen.jpg", "gaeste-braut-tanzt.jpg", "gaeste-ta
 
 function DevelopDemo({ lang }: { lang: Lang }) {
   const t = COPY[lang];
-  const [phase, setPhase] = useState<"locked" | "playing">("locked");
+  // run 0 = noch nicht gesehen. Jeder weitere Lauf zeichnet die Wand neu.
+  const [run, setRun] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Die Polaroids entwickeln sich von selbst, sobald man sie sieht — sonst
+  // stehen dort nur dunkle Flaechen.
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        setRun(1);
+      },
+      { rootMargin: "0px 0px -20% 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section className={s.band} id="entwickeln">
       <h2>
@@ -218,10 +236,7 @@ function DevelopDemo({ lang }: { lang: Lang }) {
         <em>{t.devAccent}</em>
       </h2>
       <p>{t.devText}</p>
-      <button type="button" className={s.primary} onClick={() => setPhase((p) => (p === "locked" ? "playing" : "locked"))}>
-        {phase === "locked" ? t.devButton : t.devAgain}
-      </button>
-      <div className={`${wall.wall} ${s.demoWall} ${phase === "playing" ? wall.playing : ""}`}>
+      <div ref={ref} key={run} className={`${wall.wall} ${s.demoWall} ${run ? wall.playing : ""}`}>
         {DEVELOP.map((src, i) => (
           <Polaroid key={src} index={i} delay={i * 0.22}>
             {/* eslint-disable-next-line @next/next/no-img-element -- lizenziertes Beispielfoto */}
@@ -229,6 +244,9 @@ function DevelopDemo({ lang }: { lang: Lang }) {
           </Polaroid>
         ))}
       </div>
+      <button type="button" className={s.primary} onClick={() => setRun((n) => n + 1)}>
+        {t.devAgain}
+      </button>
     </section>
   );
 }
