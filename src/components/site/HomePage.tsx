@@ -3,8 +3,8 @@ import { LookCards } from "@/components/einladung/LookCards";
 import { homepageCopy } from "@/lib/translations/homepage";
 import type { Locale } from "@/lib/i18n";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
-import { PhotoHero, PhotoStory } from "./PhotoStory";
-import { HeroPhone } from "./HeroPhone";
+import { DuoHero } from "./DuoHero";
+import { PhotoStory } from "./PhotoStory";
 import styles from "./site.module.css";
 
 export type HomePageProps = {
@@ -28,11 +28,8 @@ const eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" 
 // Texte, die es in translations/homepage.ts noch nicht gibt.
 const EXTRA = {
   de: {
-    badge: "Für Düğün, Kına und Hochzeit",
     trust: ["Kein Abo", "Gäste brauchen keine App"],
     once: "einmalig",
-    hero: { title: "Hundert Blickwinkel.", accent: "Ein gemeinsames Album.", sub: "Eure Gäste laden Fotos und Videos direkt im Browser hoch. Ohne App.", cta: "Fotos & Videos sammeln" },
-    phoneHero: { badge: "Für Düğün, Kına und Hochzeit", title: "Eure Einladung.", accent: "Öffnet sich wie ein echter Umschlag.", sub: "Tippt rechts auf den Umschlag und probiert es selbst aus. Genau so erleben es eure Gäste, direkt auf dem Handy und ohne App.", cta: "Einladung erstellen", photos: "Nur Fotos sammeln", tap: "Tippt auf den Umschlag", replay: "Nochmal ansehen", look: "Look wählen", frame: "Beispiel einer fertigen Einladung" },
     example: "So sieht eure Seite aus",
     showcase: { title: "Das bekommen", accent: "eure Gäste.", text: "Eine eigene Seite mit eurem Foto, Countdown, Ort, Ablauf, Zusagen und Fotos. Wählt einen Look und seht ihn euch an.", envelope: "Mit Umschlag ansehen", create: "Diese Seite erstellen", frame: "Beispiel einer fertigen Einladung" },
     faqTitle: "Häufige Fragen",
@@ -68,11 +65,8 @@ const EXTRA = {
     closingCta: "Einladung erstellen",
   },
   tr: {
-    badge: "Düğün, Kına ve Nikâh için",
     trust: ["Abonelik yok", "Misafirlerin uygulamaya ihtiyacı yok"],
     once: "tek seferlik",
-    hero: { title: "Yüzlerce bakış açısı.", accent: "Tek ortak albüm.", sub: "Misafirleriniz fotoğraf ve videoları doğrudan tarayıcıdan yükler. Uygulama gerekmez.", cta: "Fotoğraf ve video topla" },
-    phoneHero: { badge: "Düğün, Kına ve Nikâh için", title: "Davetiyeniz.", accent: "Gerçek bir zarf gibi açılır.", sub: "Sağdaki zarfa dokunun ve kendiniz deneyin. Misafirleriniz de tam olarak böyle görür, doğrudan telefonda ve uygulamasız.", cta: "Davetiye oluştur", photos: "Sadece fotoğraf topla", tap: "Zarfa dokunun", replay: "Tekrar izle", look: "Görünüm seç", frame: "Hazır davetiye örneği" },
     example: "Sayfanız nasıl görünecek",
     showcase: { title: "Misafirleriniz", accent: "bunu görecek.", text: "Fotoğrafınız, geri sayım, konum, program, katılım bildirimi ve fotoğraflarla size özel bir sayfa. Bir görünüm seçin.", envelope: "Zarfla birlikte izle", create: "Bu sayfayı oluştur", frame: "Hazır davetiye örneği" },
     faqTitle: "Sık sorulan sorular",
@@ -117,8 +111,7 @@ export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
   return (
     <div className={styles.page}>
       <SiteHeader locale={locale} />
-      <PhotoHero lang={locale === "tr" ? "tr" : "de"} trust={trustLine} />
-      <HeroPhone copy={x.phoneHero} trust={trustLine} locale={locale} />
+      <DuoHero lang={locale === "tr" ? "tr" : "de"} trust={trustLine} />
       <PhotoStory lang={locale === "tr" ? "tr" : "de"} />
 
       <section className={`${styles.band} ${styles.sand}`} id="vorlagen">
