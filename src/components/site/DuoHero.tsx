@@ -16,20 +16,11 @@ const COPY = {
     accent: "Und alle Fotos eurer Feier.",
     sub: "Erst ladet ihr eure Gäste ein. Bei der Feier fotografieren sie, und jedes Bild landet bei euch. Alles direkt im Handy, ohne App.",
     left: { when: "Vor der Feier", title: "Die Einladung", text: "Ein Umschlag, der sich öffnet. Eure Gäste sagen direkt zu.", cta: "Einladung erstellen" },
-    right: { when: "Auf der Feier", title: "Die Fotos", text: "QR-Code scannen, fotografieren, fertig. Alles in einem Album.", cta: "Fotos sammeln" },
-    album: "Unser Album",
-    count: "128 Fotos",
-    toast: "Ayşe hat ein Foto aufgenommen",
-    take: "Foto aufnehmen",
+    right: { when: "Auf der Feier", title: "Die Fotos", text: "QR-Code scannen und fotografieren. Ihr entscheidet, wer die Bilder sieht.", cta: "Fotos sammeln" },
     waiting: "128 Fotos warten",
     open: "Album öffnen",
     hint: "Tippt auf das Album",
     replay: "Nochmal ansehen",
-    back: "Zurück",
-    by: "von",
-    note: "„Alles Glück der Welt, ihr zwei!“",
-    noteBy: "Oma Gül im Gästebuch",
-    more: "und 122 weitere Momente",
     frame: "Beispiel eines Foto-Albums",
   },
   tr: {
@@ -38,45 +29,28 @@ const COPY = {
     accent: "Ve düğününüzün tüm fotoğrafları.",
     sub: "Önce misafirlerinizi davet edin. Düğünde onlar çeksin, her fotoğraf size gelsin. Hepsi telefonda, uygulamasız.",
     left: { when: "Düğünden önce", title: "Davetiye", text: "Açılan bir zarf. Misafirler hemen katılımını bildirir.", cta: "Davetiye oluştur" },
-    right: { when: "Düğünde", title: "Fotoğraflar", text: "QR kodu okut, çek, hazır. Hepsi tek albümde.", cta: "Fotoğraf topla" },
-    album: "Albümümüz",
-    count: "128 fotoğraf",
-    toast: "Ayşe bir fotoğraf çekti",
-    take: "Fotoğraf çek",
+    right: { when: "Düğünde", title: "Fotoğraflar", text: "QR kodu okut ve çek. Kimin göreceğine siz karar verirsiniz.", cta: "Fotoğraf topla" },
     waiting: "128 fotoğraf bekliyor",
     open: "Albümü aç",
     hint: "Albüme dokunun",
     replay: "Tekrar izle",
-    back: "Geri",
-    by: "Çeken:",
-    note: "“Bir ömür mutluluklar!”",
-    noteBy: "Gül Teyze, anı defteri",
-    more: "ve 122 an daha",
     frame: "Örnek fotoğraf albümü",
   },
 } as const;
 
-const SHOTS = [
-  ["gaeste-tanz.jpg", "Lena"],
-  ["gaeste-wunderkerzen.jpg", "Mehmet"],
-  ["gaeste-freunde.jpg", "Tom"],
-  ["gaeste-braut-tanzt.jpg", "Ayşe"],
-  ["paar-tag.jpg", "Gül"],
-  ["paar-abend.jpg", "Deniz"],
-] as const;
-
-// Das rechte Handy verhaelt sich wie das linke: antippen oeffnet, danach kann
-// man darin scrollen und Fotos gross ansehen.
+// Das rechte Handy verhaelt sich wie das linke: antippen oeffnet. Danach laeuft
+// darin die echte Galerie-Ansicht, in der man scrollen kann.
 function AlbumPhone({ lang }: { lang: "de" | "tr" }) {
   const t = COPY[lang];
   const [open, setOpen] = useState(false);
-  const [big, setBig] = useState<number | null>(null);
 
   return (
     <div className={frame.stage} data-size="duo">
-      <div className={frame.phone} role="group" aria-label={t.frame}>
-        <div className={s.screen}>
-          {!open ? (
+      <div className={frame.phone}>
+        {open ? (
+          <iframe src={`/beispiel/album${lang === "tr" ? "?lang=tr" : ""}`} title={t.frame} />
+        ) : (
+          <div className={s.screen}>
             <button type="button" className={s.cover} onClick={() => setOpen(true)}>
               {/* eslint-disable-next-line @next/next/no-img-element -- lizenziertes Beispielfoto */}
               <img src="/images/beispiel/gaeste-wunderkerzen.jpg" alt="" />
@@ -86,49 +60,12 @@ function AlbumPhone({ lang }: { lang: "de" | "tr" }) {
                 <i>{t.open}</i>
               </span>
             </button>
-          ) : (
-            <>
-              <div className={s.scroll}>
-                <p className={s.names}>Elif &amp; Jonas</p>
-                <p className={s.meta}>{t.album} · {t.count}</p>
-                <div className={s.grid}>
-                  {SHOTS.map(([src, name], i) => (
-                    <button key={src} type="button" style={{ animationDelay: `${i * 0.12}s` }} onClick={() => setBig(i)}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- lizenziertes Beispielfoto */}
-                      <img src={`/images/beispiel/${src}`} alt={`${t.by} ${name}`} />
-                      <span>{name}</span>
-                    </button>
-                  ))}
-                </div>
-                <blockquote className={s.note}>
-                  {t.note}
-                  <cite>{t.noteBy}</cite>
-                </blockquote>
-                <p className={s.more}>{t.more}</p>
-              </div>
-              <div className={s.toast}>{t.toast}</div>
-              <div className={s.take} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-                  <path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" />
-                  <circle cx="12" cy="13" r="3.4" />
-                </svg>
-                {t.take}
-              </div>
-              {big !== null && (
-                <button type="button" className={s.big} onClick={() => setBig(null)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- lizenziertes Beispielfoto */}
-                  <img src={`/images/beispiel/${SHOTS[big][0]}`} alt="" />
-                  <span>{t.by} {SHOTS[big][1]}</span>
-                  <i>{t.back}</i>
-                </button>
-              )}
-            </>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <div className={frame.below}>
         {open ? (
-          <button type="button" className={frame.replay} onClick={() => { setOpen(false); setBig(null); }}>
+          <button type="button" className={frame.replay} onClick={() => setOpen(false)}>
             ↻ {t.replay}
           </button>
         ) : (

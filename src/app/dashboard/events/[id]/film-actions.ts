@@ -39,9 +39,15 @@ export async function saveCameraSettings(eventId: string, formData: FormData) {
     if (Number.isNaN(revealAt.getTime())) throw new Error("Ungültiger Zeitpunkt.");
   }
 
+  // Kamera zum ersten Mal an und noch keine Fotos sichtbar: erst einmal nur
+  // fuer das Paar. Bestehende, schon sichtbare Galerien bleiben unveraendert.
+  const firstStart =
+    enabled && !event.cameraEnabled && (await prisma.galleryItem.count({ where: { eventId, status: "APPROVED" } })) === 0;
+
   await prisma.event.update({
     where: { id: eventId },
     data: {
+      ...(firstStart && event.photoAccess === "all" ? { photoAccess: "couple" } : {}),
       cameraEnabled: enabled,
       cameraShotLimit: limit,
       cameraStyle: cameraStyleFrom(formData.get("cameraStyle")).id,

@@ -154,8 +154,11 @@ export default function DatenschutzPage() {
             Hat der Event-Ersteller die Einwegkamera eingeschaltet, könnt ihr direkt im Browser fotografieren.
             Die Kamera wird erst nach eurer Freigabe im Browser verwendet, und nur die aufgenommenen Fotos werden
             gespeichert, kein Videobild. Kamerafotos werden ohne vorherige Prüfung in die Galerie des Events
-            übernommen. Je nach Einstellung sehen sie die Gäste sofort oder erst, wenn der Film entwickelt wird;
-            der Event-Ersteller sieht sie immer und kann sie verbergen oder löschen. Damit die Zahl der Bilder pro
+            übernommen. Wer sie ansehen darf, legt der Event-Ersteller fest: nur er selbst, ausgewählte Personen
+            oder alle Gäste, je nach Einstellung sofort oder erst, wenn der Film entwickelt wird. Wird eine Person
+            ausgewählt, speichern wir ihren Namen und, falls angegeben, ihre Telefonnummer oder ihren
+            Instagram-Namen; öffnet sie ihren persönlichen Link, merkt sich ein Cookie diesen Zugang auf ihrem
+            Gerät. Der Event-Ersteller sieht alle Fotos immer und kann sie verbergen oder löschen. Damit die Zahl der Bilder pro
             Gast gezählt werden kann, speichert euer Browser eine zufällige Kennung auf eurem Gerät
             (lokaler Speicher); sie enthält keinen Namen und wird nicht für Werbung verwendet.
           </p>
