@@ -149,6 +149,18 @@ export default function DatenschutzPage() {
           </p>
         </Section>
 
+        <Section title="Einwegkamera">
+          <p>
+            Hat der Event-Ersteller die Einwegkamera eingeschaltet, könnt ihr direkt im Browser fotografieren.
+            Die Kamera wird erst nach eurer Freigabe im Browser verwendet, und nur die aufgenommenen Fotos werden
+            gespeichert, kein Videobild. Kamerafotos werden ohne vorherige Prüfung in die Galerie des Events
+            übernommen. Je nach Einstellung sehen sie die Gäste sofort oder erst, wenn der Film entwickelt wird;
+            der Event-Ersteller sieht sie immer und kann sie verbergen oder löschen. Damit die Zahl der Bilder pro
+            Gast gezählt werden kann, speichert euer Browser eine zufällige Kennung auf eurem Gerät
+            (lokaler Speicher); sie enthält keinen Namen und wird nicht für Werbung verwendet.
+          </p>
+        </Section>
+
         <Section title="Cookies">
           <p>
             Wir setzen nur funktionale Cookies: eines für die Sprachauswahl (Deutsch/Türkisch) und eines für eure

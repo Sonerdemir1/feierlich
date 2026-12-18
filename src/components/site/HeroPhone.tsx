@@ -28,10 +28,10 @@ export function HeroPhone({ copy, trust, locale }: { copy: HeroCopy; trust: stri
     <section className={styles.hero} id="beispiel">
       <div className={styles.text}>
         <span className={styles.badge}>{copy.badge}</span>
-        <h1>
+        <h2>
           {copy.title}
           <em>{copy.accent}</em>
-        </h1>
+        </h2>
         <p>{copy.sub}</p>
         <div className={styles.actions}>
           <Link href={`/erstellen?look=${look}`} className={styles.primary}>

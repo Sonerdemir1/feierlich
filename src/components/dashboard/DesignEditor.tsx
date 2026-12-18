@@ -35,6 +35,7 @@ const PANEL_TABS = [
   { id: "design", label: "Karten-Design" },
   { id: "details", label: "Details" },
   { id: "envelope", label: "Umschlag-Design" },
+  { id: "camera", label: "Einwegkamera" },
   { id: "music", label: "Hintergrundmusik" },
   { id: "audio-invitation", label: "Audio-Einladung" },
   { id: "video-message", label: "Video-Einladung" },
@@ -88,6 +89,7 @@ export function DesignEditor({
   aiTextConfigured,
   aiTextAttemptsLeft,
   detailsFormSlot,
+  cameraTabSlot,
   lookPanelSlot,
 }: {
   eventId: string;
@@ -144,6 +146,8 @@ export function DesignEditor({
   // Fertig gerendertes "Details bearbeiten"-Formular (Server Component/
   // Server Action aus page.tsx) — siehe Kommentar bei PANEL_TABS oben.
   detailsFormSlot: ReactNode;
+  // Fertig gerendertes "Einwegkamera"-Panel (Server Component, siehe page.tsx).
+  cameraTabSlot?: ReactNode;
   // Gesetzt bei Events mit Look: ersetzt die Karten-Einstellungen (Farben,
   // Schrift), die auf der neuen Paar-Seite nicht gelten.
   lookPanelSlot?: ReactNode;
@@ -745,6 +749,8 @@ export function DesignEditor({
         >
           {activeTab === "details" ? (
             detailsFormSlot
+          ) : activeTab === "camera" ? (
+            cameraTabSlot
           ) : activeTab === "envelope" ? (
             <EnvelopeTab
               eventId={eventId}
