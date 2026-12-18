@@ -26,7 +26,11 @@ export function CameraTab({
   saveAction,
   developAction,
   hasGallery,
+  photoAccess,
+  sharingHref,
 }: {
+  photoAccess: string;
+  sharingHref: string;
   cameraEnabled: boolean;
   shotLimit: number;
   cameraStyle: string;
@@ -122,7 +126,7 @@ export function CameraTab({
           {mode !== "instant" && (
             <div style={{ fontSize: 13 }}>
               Status:{" "}
-              <strong>{developed ? "Film ist entwickelt – Gäste sehen die Bilder." : "Film noch verschlossen."}</strong>
+              <strong>{developed ? "Film ist entwickelt." : "Film noch verschlossen."}</strong>
             </div>
           )}
           {mode !== "instant" && !developed && (
@@ -131,10 +135,15 @@ export function CameraTab({
                 Film jetzt entwickeln
               </button>
               <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 6 }}>
-                Danach sehen alle Gäste die Bilder, und ihr bekommt eine E-Mail.
+                Danach ist der Film entwickelt, und ihr bekommt eine E-Mail.
               </div>
             </form>
           )}
+          <div style={{ fontSize: 13, lineHeight: 1.6 }}>
+            <strong>Wer sieht die Fotos? </strong>
+            {photoAccess === "all" ? "Alle Gäste." : photoAccess === "selected" ? "Ihr und ausgewählte Personen." : "Nur ihr."}{" "}
+            <a href={sharingHref} style={{ color: "var(--terracotta-dark)", textDecoration: "underline" }}>Ändern oder Personen einladen</a>
+          </div>
           <div style={{ fontSize: 12, color: "var(--ink-faint)", wordBreak: "break-all" }}>Kamera-Link: {cameraUrl}</div>
           <CopyLinkButton url={cameraUrl} className="btn btn-ghost" style={{ padding: "9px 16px", fontSize: 12.5, alignSelf: "flex-start" }} />
         </div>

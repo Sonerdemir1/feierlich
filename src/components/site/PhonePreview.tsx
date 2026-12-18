@@ -22,7 +22,7 @@ export function PhonePreview({
 }: {
   look: LookKey;
   copy: PhoneCopy;
-  size?: "lg" | "md";
+  size?: "lg" | "md" | "duo";
   // Eingetippte Namen (beim Erstellen): erscheinen im Siegel und auf der Karte.
   names?: [string, string];
 }) {

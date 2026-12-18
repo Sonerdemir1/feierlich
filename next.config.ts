@@ -36,13 +36,18 @@ const nextConfig: NextConfig = {
       // weiterhin. Fix: die beiden Regeln schliessen sich jetzt per
       // Regex gegenseitig aus, jeder Pfad matcht nur noch genau eine.
       {
-        source: "/:path((?!e/|beispiel/vorschau|uploads/).*)",
+        source: "/:path((?!e/|beispiel/vorschau|beispiel/album|uploads/).*)",
         headers: securityHeaders("DENY"),
       },
       // Beispiel-Vorschau: laeuft im Handy auf der Startseite, darf deshalb
       // von der eigenen Seite eingebettet werden. Enthaelt nur Beispieldaten.
       {
         source: "/beispiel/vorschau",
+        headers: securityHeaders("SAMEORIGIN"),
+      },
+      // Beispiel-Album: das zweite Handy auf der Startseite.
+      {
+        source: "/beispiel/album",
         headers: securityHeaders("SAMEORIGIN"),
       },
       // Oeffentliche Event-Seite: die Haupt-Event-Seite im Dashboard

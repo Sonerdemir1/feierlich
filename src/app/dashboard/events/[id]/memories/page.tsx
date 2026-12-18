@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhotoSharing } from "@/components/dashboard/PhotoSharing";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -140,6 +141,8 @@ export default async function MemoriesPage({ params, searchParams }: PageProps<"
       <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 28, color: "var(--ink)", margin: "14px 0 28px" }}>
         Gästebuch &amp; Galerie — {event.title}
       </h1>
+
+      {(hasGallery || hasGuestbook) && <PhotoSharing event={event} />}
 
       {!hasGallery ? (
         <LockedSection

@@ -278,6 +278,8 @@ export default async function EventDetailPage({
   const cameraStats = await prisma.media.groupBy({ by: ["shooterKey"], where: { eventId: event.id, viaCamera: true }, _count: { _all: true } });
   const cameraPanel = (
     <CameraTab
+      photoAccess={event.photoAccess}
+      sharingHref={`/dashboard/events/${event.id}/memories#freigabe`}
       cameraEnabled={event.cameraEnabled}
       shotLimit={event.cameraShotLimit}
       cameraStyle={event.cameraStyle}

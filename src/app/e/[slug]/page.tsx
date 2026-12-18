@@ -41,8 +41,11 @@ import { submitRsvp, findSeat, uploadGalleryPhoto, setUploaderName, revokeGaller
 import { AI_CONSENT_GENERAL_TEXT } from "@/lib/ai-consent";
 import { ADDONS_FOR_FEATURES, eventHasFeature, hasPaidPhotoAddOn, PHOTO_ADDON_FEATURES } from "@/lib/event-features";
 import { isDeveloped, normalizeRevealMode } from "@/lib/film";
+import { canSeePhotos } from "@/lib/photo-access";
+import { CameraCard } from "@/components/gallery/CameraCard";
+import { PrivatePhotos } from "@/components/gallery/PrivatePhotos";
 import { FilmLocked } from "@/components/gallery/FilmLocked";
-import filmStyles from "@/components/gallery/polaroid.module.css";
+import { FollowUs } from "@/components/gallery/FollowUs";
 import { getLocale } from "@/lib/i18n";
 import { activeSectionOrder, sectionOrderIndex as sectionOrderIndexFn } from "@/lib/section-order";
 import { ReorderableSection } from "@/components/public/ReorderableSection";
@@ -361,11 +364,14 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   const filmMode = normalizeRevealMode(event.revealMode);
   const filmDeveloped = isOwner || isDeveloped(event);
   const filmLocked = event.cameraEnabled && !filmDeveloped;
+  // Freigabe durch das Paar: ohne Erlaubnis werden Fotos und Gaestebuch-
+  // Eintraege gar nicht erst geladen (hochladen geht weiterhin).
+  const photosAllowed = await canSeePhotos(event, isOwner);
   const waitingShots = filmLocked ? await prisma.media.count({ where: { eventId: event.id, viaCamera: true } }) : 0;
   const locale = await getLocale();
 
   const [galleryItems, guestbookEntries, wishlistItems, weddingPartyMembers, menuItems] = await Promise.all([
-    isModuleOn("gallery") && hasGalleryAccess
+    isModuleOn("gallery") && hasGalleryAccess && photosAllowed
       ? prisma.galleryItem.findMany({
           // Einwegkamera: Bilder aus der Kamera bleiben unter Verschluss, bis der
           // Film entwickelt ist (nur die Gastgeber sehen sie vorher). Die
@@ -377,7 +383,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           take: 24,
         })
       : Promise.resolve([]),
-    isModuleOn("guestbook") && hasGuestbookAccess
+    isModuleOn("guestbook") && hasGuestbookAccess && photosAllowed
       ? prisma.guestbookEntry.findMany({ where: { eventId: event.id, status: "APPROVED" }, include: { media: true }, orderBy: { createdAt: "desc" }, take: 30 })
       : Promise.resolve([]),
     isModuleOn("wishlist")
@@ -396,7 +402,7 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   // koennte (isPastEvent/editMode, wie beim Text selbst).
   const thankYouPhotoIdList: string[] = event.thankYouPhotoIds ? JSON.parse(event.thankYouPhotoIds) : [];
   const thankYouPhotosRaw =
-    thankYouPhotoIdList.length > 0 && isModuleOn("thank-you-card") && (isPastEvent || editMode)
+    photosAllowed && thankYouPhotoIdList.length > 0 && isModuleOn("thank-you-card") && (isPastEvent || editMode)
       ? await prisma.media.findMany({ where: { id: { in: thankYouPhotoIdList } } })
       : [];
   const thankYouPhotos = thankYouPhotoIdList
@@ -1472,22 +1478,13 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           </div>
 
           {event.cameraEnabled && (
-            <a href={`/e/${event.slug}/kamera${uploadTable ? `?tisch=${uploadTable.id}` : ""}`} className={filmStyles.cameraCard} style={{ color: colors.primary }}>
-              <svg className={filmStyles.cameraIcon} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-                <rect x="5" y="14" width="38" height="25" rx="5" stroke="currentColor" strokeWidth="2.4" />
-                <path d="M16 14l2.5-5h11L32 14" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
-                <circle cx="24" cy="26.5" r="7" stroke="currentColor" strokeWidth="2.4" />
-                <circle cx="36" cy="20" r="1.6" fill="currentColor" />
-              </svg>
-              <div>
-                <b>{locale === "tr" ? "Tek kullanımlık kamera" : "Einwegkamera"}</b>
-                <span>
-                  {locale === "tr"
-                    ? `${event.cameraShotLimit} fotoğraf hakkın var. ${filmMode === "instant" ? "Fotoğraflar hemen görünür." : "Düğünden sonra film develope edilir."}`
-                    : `Du hast ${event.cameraShotLimit} Bilder. ${filmMode === "instant" ? "Sie erscheinen gleich in der Galerie." : "Nach der Feier wird der Film entwickelt."}`}
-                </span>
-              </div>
-            </a>
+            <CameraCard
+              href={`/e/${event.slug}/kamera${uploadTable ? `?tisch=${uploadTable.id}` : ""}`}
+              color={colors.primary}
+              shots={event.cameraShotLimit}
+              mode={!photosAllowed ? "private" : filmMode === "instant" ? "instant" : "film"}
+              lang={locale === "tr" ? "tr" : "de"}
+            />
           )}
 
           {isOwner && event.cameraEnabled && filmMode !== "instant" && !isDeveloped(event) && (
@@ -1496,7 +1493,9 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
             </p>
           )}
 
-          {filmLocked && filmMode !== "instant" ? (
+          {!photosAllowed ? (
+            <PrivatePhotos lang={locale === "tr" ? "tr" : "de"} />
+          ) : filmLocked && filmMode !== "instant" ? (
             <FilmLocked count={waitingShots} mode={filmMode === "scheduled" ? "scheduled" : "manual"} revealAt={event.revealAt} lang={locale === "tr" ? "tr" : "de"} />
           ) : (
             galleryPhotos.length > 0 && (
@@ -1510,13 +1509,14 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
               />
             )
           )}
+          <FollowUs lang={locale === "tr" ? "tr" : "de"} />
 
           <div style={{ border: `1px solid ${colors.accent}55`, padding: "22px 24px", textAlign: "center" }}>
             {galleryStatus === "success" ? (
               galleryMediaId ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <form action={setUploaderName.bind(null, event.id, event.slug)} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                    <p style={{ fontSize: 13.5 }}>Danke! Euer Foto/Video wird nach kurzer Prüfung sichtbar.</p>
+                    <p style={{ fontSize: 13.5 }}>{photosAllowed ? "Danke! Euer Foto/Video wird nach kurzer Prüfung sichtbar." : "Danke! Euer Foto/Video ist beim Brautpaar angekommen."}</p>
                     <input type="hidden" name="mediaId" value={galleryMediaId} />
                     <div style={{ display: "flex", gap: 8 }}>
                       <GuestNameField

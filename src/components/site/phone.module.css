@@ -25,4 +25,19 @@
   .stage { --inner: 284; }
   .stage[data-size="md"] { --inner: 252; }
 }
+/* Zwei Handys nebeneinander (erster Bildschirm der Startseite). */
+.stage[data-size="duo"] { --inner: 148; }
+.stage[data-size="duo"] .phone { border-width: 6px; border-radius: 30px; width: calc(var(--inner) * 1px + 12px); height: calc(791px * var(--inner) / 375 + 12px); }
+.stage[data-size="duo"] .phone::before { top: 5px; width: 46px; height: 13px; }
+.stage[data-size="duo"] .tapHint { padding: 9px 10px; font-size: 11.5px; }
+@media (max-width: 370px) { .stage[data-size="duo"] { --inner: 134; } }
+@media (max-width: 340px) { .stage[data-size="duo"] { --inner: 118; } }
+@media (min-width: 440px) { .stage[data-size="duo"] { --inner: 180; } }
+@media (min-width: 720px) {
+  .stage[data-size="duo"] { --inner: 252; }
+  .stage[data-size="duo"] .phone { border-width: 8px; border-radius: 42px; width: calc(var(--inner) * 1px + 16px); height: calc(791px * var(--inner) / 375 + 16px); }
+  .stage[data-size="duo"] .phone::before { top: 9px; width: 80px; height: 21px; }
+  .stage[data-size="duo"] .tapHint { padding: 9px 18px; font-size: 14px; }
+}
+
 @media (prefers-reduced-motion: reduce) { .tapHint { animation: none; } }

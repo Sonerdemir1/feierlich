@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { auth } from "@/auth";
+import { canSeePhotos } from "@/lib/photo-access";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getLiveWallPhotos, fallbackHashtag } from "@/lib/live-wall";
@@ -13,6 +15,11 @@ export default async function LiveWallPage({ params }: PageProps<"/live/[eventId
 
   const event = await prisma.event.findUnique({ where: { id: eventId } });
   if (!event) notFound();
+
+  // Sind die Fotos nicht fuer alle freigegeben, zeigt die Diashow sie nur dem
+  // angemeldeten Paar (z. B. am Fernseher im Saal) und eingeladenen Personen.
+  const session = await auth();
+  if (!(await canSeePhotos(event, session?.user?.id === event.ownerId))) notFound();
 
   // Einzige Quelle: Event.socialMediaText (derselbe Hashtag-Text wie auf der
   // Einladungsseite) — vorher ein eigenes, unabhaengiges EventModule.config-

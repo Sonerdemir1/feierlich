@@ -337,6 +337,10 @@ model Event {
   revealAt          DateTime?
   revealedAt        DateTime?
   revealMailSentAt  DateTime?
+  // Wer darf die Gaeste-Fotos ansehen? "all" (alle mit Link, wie bisher) |
+  // "selected" (nur Personen mit eigenem Zugangslink) | "couple" (nur das Paar).
+  photoAccess       String    @default("all")
+  photoViewers      PhotoViewer[]
   galleryHeading    String?
   galleryHint       String?
   galleryButtonText String?
@@ -1207,4 +1211,19 @@ model Notification {
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Eine vom Paar eingeladene Person, die die Fotos sehen darf. Der token steckt
+// im persoenlichen Link; Loeschen der Zeile entzieht den Zugang sofort.
+model PhotoViewer {
+  id         String    @id @default(cuid())
+  eventId    String
+  event      Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name       String
+  contact    String?
+  token      String    @unique
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime?
+
+  @@index([eventId])
 }

@@ -4,9 +4,7 @@
 // Tischkarten und "Film entwickeln" zum Ausprobieren. Bewegt wird nur
 // transform/opacity (docs/MOTION.md §5).
 
-import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { CAMERA_STYLES, type CameraStyleId } from "@/lib/camera-styles";
 import { CAMERA_CARD_LOOKS } from "@/lib/camera-card-looks";
 import { LOOKS } from "@/lib/looks";
@@ -21,17 +19,10 @@ const SAMPLE = `${P}gaeste-freunde.jpg`;
 
 const COPY = {
   de: {
-    badge: "Fotos & Videos von eurer Feier",
-    title: "Eure Gäste fotografieren.",
-    accent: "Ihr bekommt alles.",
-    sub: "QR-Code auf den Tisch, scannen, losknipsen. Jeder Gast hat eine eigene Einwegkamera im Handy, ganz ohne App.",
-    cta: "Fotos & Videos sammeln",
-    ghost: "So funktioniert es",
-    left: "noch",
     steps: [
       ["Karte aufstellen", "Ihr ladet eure Tischkarten mit eigenem QR-Code herunter, druckt sie aus und stellt auf jeden Tisch eine."],
       ["Scannen und knipsen", "Der Gast scannt mit der Handy-Kamera und fotografiert direkt im Browser. Jeder hat eine feste Zahl an Bildern, zum Beispiel 25."],
-      ["Film entwickeln", "Während der Feier bleiben die Bilder geheim. Danach schaltet ihr sie frei, und alle sehen sie auf eurer Seite."],
+      ["Film entwickeln", "Während der Feier bleiben die Bilder geheim. Danach schaltet ihr sie frei und bestimmt, wer sie sehen darf."],
     ],
     camTitle: "Sucht euch eure",
     camAccent: "Kamera aus.",
@@ -41,22 +32,15 @@ const COPY = {
     cardText: "Die Karte sagt euren Gästen in drei Zeilen, was zu tun ist. Sie trägt eure Namen, auf Wunsch die Tischnummer und euren eigenen QR-Code. Ihr wählt die Farbe und druckt in A6, A5 oder A4.",
     devTitle: "Am Morgen danach:",
     devAccent: "Film entwickeln.",
-    devText: "Wie bei einem echten Film seht ihr die Bilder erst später. Ihr entscheidet: per Knopfdruck oder zu einer festen Uhrzeit. Dann bekommt ihr eine E-Mail, und eure Gäste sehen die Fotos.",
+    devText: "Wie bei einem echten Film seht ihr die Bilder erst später. Ihr entscheidet: per Knopfdruck oder zu einer festen Uhrzeit. Dann bekommt ihr eine E-Mail. Ob nur ihr, ausgewählte Personen oder alle Gäste die Fotos sehen, legt ihr fest.",
     devAgain: "Nochmal entwickeln",
     invite: "Oder alles zusammen: Einladung und Fotos",
   },
   tr: {
-    badge: "Düğününüzün fotoğraf ve videoları",
-    title: "Misafirleriniz çeksin.",
-    accent: "Hepsi sizin olsun.",
-    sub: "QR kod masada, okut, çekmeye başla. Her misafirin telefonunda kendi tek kullanımlık kamerası var, uygulama gerekmez.",
-    cta: "Fotoğraf ve video topla",
-    ghost: "Nasıl çalışır?",
-    left: "kalan",
     steps: [
       ["Kartı yerleştirin", "Size özel QR kodlu masa kartlarını indirin, yazdırın ve her masaya bir tane koyun."],
       ["Okut ve çek", "Misafir telefonuyla kodu okutur ve doğrudan tarayıcıda fotoğraf çeker. Herkesin belirli sayıda hakkı var, örneğin 25."],
-      ["Filmi develope edin", "Düğün boyunca fotoğraflar gizli kalır. Sonra siz açarsınız ve herkes sayfanızda görür."],
+      ["Filmi develope edin", "Düğün boyunca fotoğraflar gizli kalır. Sonra siz açarsınız ve kimin göreceğine karar verirsiniz."],
     ],
     camTitle: "Kameranızı",
     camAccent: "seçin.",
@@ -66,81 +50,13 @@ const COPY = {
     cardText: "Kart, misafirlere üç satırda ne yapacaklarını anlatır. İsimleriniz, isterseniz masa numarası ve size özel QR kod üzerinde. Rengi seçin, A6, A5 veya A4 yazdırın.",
     devTitle: "Ertesi sabah:",
     devAccent: "filmi develope edin.",
-    devText: "Gerçek filmdeki gibi fotoğrafları sonra görürsünüz. Siz karar verin: tek tuşla ya da belirlediğiniz saatte. Ardından size e-posta gelir ve misafirler fotoğrafları görür.",
+    devText: "Gerçek filmdeki gibi fotoğrafları sonra görürsünüz. Siz karar verin: tek tuşla ya da belirlediğiniz saatte. Ardından size e-posta gelir. Fotoğrafları yalnız siz mi, seçtiğiniz kişiler mi yoksa herkes mi görecek, siz belirlersiniz.",
     devAgain: "Tekrar develope et",
     invite: "Ya da hepsi birlikte: davetiye ve fotoğraflar",
   },
 } as const;
 
 type Lang = "de" | "tr";
-
-// Polaroids rund um das Handy: je tiefer die Ebene, desto staerker wandert sie
-// mit Maus/Finger mit (3D-Parallax).
-const FLOATERS = [
-  { src: "gaeste-wunderkerzen.jpg", cls: "f1", depth: 26 },
-  { src: "gaeste-braut-tanzt.jpg", cls: "f2", depth: 16 },
-  { src: "paar-abend.jpg", cls: "f3", depth: 10 },
-  { src: "gaeste-freunde.jpg", cls: "f4", depth: 34 },
-];
-
-function Floater({ src, cls, depth, x, y }: { src: string; cls: string; depth: number; x: MotionValue<number>; y: MotionValue<number> }) {
-  const transform = useTransform([x, y], ([px, py]) => `translate3d(${(px as number) * depth}px, ${(py as number) * depth}px, 0)`);
-  return (
-    <motion.figure className={`${s.floater} ${s[cls]}`} style={{ transform }} aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element -- lizenziertes Beispielfoto */}
-      <img src={P + src} alt="" loading="eager" />
-    </motion.figure>
-  );
-}
-
-export function PhotoHero({ lang, trust }: { lang: Lang; trust: string }) {
-  const t = COPY[lang];
-  const reduced = useReducedMotion();
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const x = useSpring(mx, { stiffness: 70, damping: 16 });
-  const y = useSpring(my, { stiffness: 70, damping: 16 });
-
-  function move(e: PointerEvent<HTMLElement>) {
-    if (reduced) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - box.left) / box.width - 0.5);
-    my.set((e.clientY - box.top) / box.height - 0.5);
-  }
-
-  return (
-    <section className={s.hero} onPointerMove={move} onPointerLeave={() => { mx.set(0); my.set(0); }}>
-      <div className={s.text}>
-        <span className={s.badge}>{t.badge}</span>
-        <h1>
-          {t.title}
-          <em>{t.accent}</em>
-        </h1>
-        <p>{t.sub}</p>
-        <div className={s.actions}>
-          <Link href="/erstellen?ziel=fotos" className={s.primary}>{t.cta} →</Link>
-          <a href="#so" className={s.ghost}>{t.ghost}</a>
-        </div>
-        <p className={s.trust}>{trust}</p>
-      </div>
-
-      <div className={s.stage}>
-        {FLOATERS.map((f) => (
-          <Floater key={f.cls} {...f} x={x} y={y} />
-        ))}
-        <div className={s.phone} aria-hidden="true">
-          <div className={s.phoneTop}>
-            <span>Elif &amp; Jonas</span>
-            <b><small>{t.left}</small>07</b>
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- lizenziertes Beispielfoto */}
-          <img src={`${P}gaeste-tanz.jpg`} alt="" />
-          <div className={s.phoneBottom}><i /></div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 // Die vier Kameramodelle mit ECHTEM Bild-Look: derselbe Filter wie in der Kamera.
 function CameraChooser({ lang }: { lang: Lang }) {

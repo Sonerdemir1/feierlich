@@ -33,7 +33,7 @@ export async function sendFilmDevelopedMailOnce(eventId: string): Promise<boolea
       subject: `Euer Film ist entwickelt – ${event.title}`,
       html: `<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;color:#2b211a">
 <h2 style="font-weight:500">Euer Film ist entwickelt!</h2>
-<p>Eure Gäste haben <strong>${shots}</strong> Bilder mit der Einwegkamera gemacht. Ab jetzt sind alle Bilder in eurer Galerie sichtbar.</p>
+<p>Eure Gäste haben <strong>${shots}</strong> Bilder mit der Einwegkamera gemacht. Ihr findet sie in eurer Galerie. Wer sie sonst noch sehen darf, bestimmt ihr selbst.</p>
 <p><a href="${esc(url)}" style="display:inline-block;background:#6e1f33;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none">Bilder ansehen</a></p>
 <p style="font-size:12px;color:#8a7f73">Ihr bekommt diese Nachricht nur einmal.</p></div>`,
     });
