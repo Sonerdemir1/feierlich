@@ -332,6 +332,7 @@ model Event {
   // manuell freigeschaltet wurde. revealMailSentAt verhindert Doppelversand.
   cameraEnabled     Boolean   @default(false)
   cameraShotLimit   Int       @default(25)
+  cameraStyle       String    @default("klassik")
   revealMode        String    @default("instant")
   revealAt          DateTime?
   revealedAt        DateTime?

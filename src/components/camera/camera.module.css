@@ -143,6 +143,12 @@
   cursor: pointer;
 }
 .sideRight { justify-self: end; }
+/* Gehaeuse in der Farbe des gewaehlten Kameramodells. */
+.bottom { background: var(--cam-body); color: var(--cam-ink); margin-top: 6px; border-radius: 22px 22px 0 0; }
+.bottom .side { color: var(--cam-ink); border-color: color-mix(in srgb, var(--cam-ink) 35%, transparent); background: color-mix(in srgb, var(--cam-ink) 10%, transparent); }
+.bottom .shutter { border-color: var(--cam-ink); }
+.bottom .shutter::after { background: var(--cam-ink); }
+.model { padding: 6px 14px; border-radius: 999px; background: var(--cam-body); color: var(--cam-ink); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; }
 .hint {
   text-align: center;
   font-size: 12px;

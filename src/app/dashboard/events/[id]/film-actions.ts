@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { clampShotLimit, normalizeRevealMode } from "@/lib/film";
 import { sendFilmDevelopedMailOnce } from "@/lib/film-mail";
+import { cameraStyleFrom } from "@/lib/camera-styles";
 
 async function requireOwnedEvent(eventId: string) {
   const session = await auth();
@@ -43,6 +44,7 @@ export async function saveCameraSettings(eventId: string, formData: FormData) {
     data: {
       cameraEnabled: enabled,
       cameraShotLimit: limit,
+      cameraStyle: cameraStyleFrom(formData.get("cameraStyle")).id,
       revealMode: mode,
       revealAt,
       // Wer den Modus aendert, startet die Freigabe neu (sonst bliebe ein

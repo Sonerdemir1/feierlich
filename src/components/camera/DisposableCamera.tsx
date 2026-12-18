@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./camera.module.css";
 import { applyRetro, canvasToJpeg, cropToPortrait } from "./retro";
+import { cameraStyleFrom } from "@/lib/camera-styles";
 
 type Phase = "loading" | "intro" | "camera" | "fallback" | "full" | "error";
 type Lang = "de" | "tr";
@@ -67,14 +68,17 @@ export function DisposableCamera({
   limit,
   table,
   lang = "de",
+  cameraStyle,
 }: {
   slug: string;
   title: string;
   limit: number;
   table?: string;
   lang?: Lang;
+  cameraStyle?: string;
 }) {
   const t = TEXT[lang];
+  const look = cameraStyleFrom(cameraStyle);
   const [phase, setPhase] = useState<Phase>("loading");
   const [left, setLeft] = useState(limit);
   const [facing, setFacing] = useState<"environment" | "user">("environment");
@@ -208,13 +212,13 @@ export function DisposableCamera({
     if (busyRef.current || leftRef.current <= 0 || !video || !video.videoWidth) return;
     busyRef.current = true;
     try {
-      const canvas = applyRetro(cropToPortrait(video, video.videoWidth, video.videoHeight));
+      const canvas = applyRetro(cropToPortrait(video, video.videoWidth, video.videoHeight), new Date(), look.id);
       const blob = await canvasToJpeg(canvas);
       if (blob) afterShot(blob);
     } finally {
       setTimeout(() => (busyRef.current = false), 350);
     }
-  }, [afterShot]);
+  }, [afterShot, look.id]);
 
   const onFilePicked = useCallback(
     async (file: File | undefined) => {
@@ -222,7 +226,7 @@ export function DisposableCamera({
       busyRef.current = true;
       try {
         const bitmap = await createImageBitmap(file);
-        const canvas = applyRetro(cropToPortrait(bitmap, bitmap.width, bitmap.height));
+        const canvas = applyRetro(cropToPortrait(bitmap, bitmap.width, bitmap.height), new Date(), look.id);
         const blob = await canvasToJpeg(canvas);
         if (blob) afterShot(blob);
       } catch {
@@ -231,14 +235,14 @@ export function DisposableCamera({
         busyRef.current = false;
       }
     },
-    [afterShot, t.retry]
+    [afterShot, look.id, t.retry]
   );
 
   const counter = String(Math.max(0, left)).padStart(2, "0");
   const back = `/e/${slug}`;
 
   return (
-    <div className={styles.root} data-hide-cookie>
+    <div className={styles.root} data-hide-cookie style={{ ["--cam-body" as string]: look.body, ["--cam-ink" as string]: look.ink }}>
       <div className={styles.top}>
         <span className={styles.title}>{phase === "camera" || phase === "fallback" ? title : t.kicker}</span>
         {(phase === "camera" || phase === "fallback") && (
@@ -261,6 +265,7 @@ export function DisposableCamera({
       {phase === "intro" && (
         <div className={styles.panel}>
           <div className={styles.stack} aria-hidden="true"><i /><i /><i /></div>
+          <span className={styles.model}>{look.name[lang]}</span>
           <div className={styles.big}>{counter}</div>
           <h1>{title}</h1>
           <p>{t.intro(left)}</p>
@@ -302,7 +307,7 @@ export function DisposableCamera({
         <>
           <div className={styles.finder}>
             <div className={styles.frame}>
-              <video ref={videoRef} className={`${styles.video} ${facing === "user" ? styles.mirror : ""}`} playsInline muted autoPlay />
+              <video ref={videoRef} className={`${styles.video} ${facing === "user" ? styles.mirror : ""}`} playsInline muted autoPlay style={{ filter: look.previewFilter }} />
               <div className={styles.grid} />
               <div key={flash} className={`${styles.flash} ${flash ? styles.flashOn : ""}`} />
               {ejects.map((id) => (

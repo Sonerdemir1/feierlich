@@ -1,4 +1,7 @@
 import { CopyLinkButton } from "@/components/dashboard/CopyLinkButton";
+import { CAMERA_STYLES, cameraStyleFrom } from "@/lib/camera-styles";
+import { CameraArt } from "@/components/camera/CameraArt";
+import artStyles from "@/components/camera/camera-art.module.css";
 import { normalizeRevealMode, isDeveloped, MAX_SHOT_LIMIT, MIN_SHOT_LIMIT, type FilmEvent } from "@/lib/film";
 
 const field = { padding: "10px 12px", border: "1px solid var(--line)", background: "var(--ivory-2)", fontSize: 13.5 } as const;
@@ -15,6 +18,7 @@ function toBerlinInput(d: Date | null): string {
 export function CameraTab({
   cameraEnabled,
   shotLimit,
+  cameraStyle,
   film,
   shots,
   shooters,
@@ -25,6 +29,7 @@ export function CameraTab({
 }: {
   cameraEnabled: boolean;
   shotLimit: number;
+  cameraStyle: string;
   film: FilmEvent;
   shots: number;
   shooters: number;
@@ -64,6 +69,20 @@ export function CameraTab({
           Bilder pro Gast
           <input type="number" name="cameraShotLimit" min={MIN_SHOT_LIMIT} max={MAX_SHOT_LIMIT} defaultValue={shotLimit} style={{ ...field, width: 110 }} />
         </label>
+
+        <fieldset style={{ border: "none", padding: 0, margin: 0 }}>
+          <legend style={{ fontSize: 13, color: "var(--ink-soft)", marginBottom: 8 }}>Welche Kamera bekommen eure Gäste?</legend>
+          <div className={artStyles.picker}>
+            {CAMERA_STYLES.map((s) => (
+              <label key={s.id} className={artStyles.option}>
+                <input type="radio" name="cameraStyle" value={s.id} defaultChecked={cameraStyleFrom(cameraStyle).id === s.id} />
+                <CameraArt body={s.body} ink={s.ink} />
+                <strong>{s.name.de}</strong>
+                <span>{s.hint.de}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <fieldset style={{ border: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 8 }}>
           <legend style={{ fontSize: 13, color: "var(--ink-soft)", marginBottom: 6 }}>Wann sehen Gäste die Bilder?</legend>

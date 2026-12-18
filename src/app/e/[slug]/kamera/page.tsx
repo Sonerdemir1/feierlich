@@ -20,6 +20,7 @@ export default async function CameraPage({ params, searchParams }: PageProps<"/e
       ownerId: true,
       cameraEnabled: true,
       cameraShotLimit: true,
+      cameraStyle: true,
       order: { select: { status: true, package: { select: { features: true } } } },
       addOns: ADDONS_FOR_FEATURES,
     },
@@ -31,5 +32,5 @@ export default async function CameraPage({ params, searchParams }: PageProps<"/e
   }
   const table = typeof sp.tisch === "string" ? sp.tisch : undefined;
   const locale = await getLocale();
-  return <DisposableCamera slug={slug} title={event.title} limit={event.cameraShotLimit} table={table} lang={locale === "tr" ? "tr" : "de"} />;
+  return <DisposableCamera slug={slug} title={event.title} limit={event.cameraShotLimit} table={table} lang={locale === "tr" ? "tr" : "de"} cameraStyle={event.cameraStyle} />;
 }

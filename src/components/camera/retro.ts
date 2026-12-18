@@ -3,6 +3,8 @@
 // leicht ausgewaschene Schatten, Vignette, Filmkorn und orangefarbener
 // Datumsstempel wie bei den Kameras aus dem Drogeriemarkt.
 
+import type { CameraStyleId } from "@/lib/camera-styles";
+
 export const MAX_SIDE = 1400;
 
 // source: Video-Bild oder Foto (Auswahl ueber die System-Kamera als Notloesung).
@@ -41,46 +43,73 @@ function grainTile(): HTMLCanvasElement {
   return c;
 }
 
-export function applyRetro(canvas: HTMLCanvasElement, date = new Date()): HTMLCanvasElement {
+export function applyRetro(canvas: HTMLCanvasElement, date = new Date(), style: CameraStyleId = "klassik"): HTMLCanvasElement {
   const ctx = canvas.getContext("2d")!;
   const { width: w, height: h } = canvas;
+  const fill = (op: GlobalCompositeOperation, color: string | CanvasGradient | CanvasPattern, alpha = 1) => {
+    ctx.globalCompositeOperation = op;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+  };
+  const radial = (inner: number, stops: [number, string][]) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * inner, w / 2, h / 2, Math.max(w, h) * 0.75);
+    for (const [at, color] of stops) g.addColorStop(at, color);
+    return g;
+  };
 
   ctx.save();
-  // Warmer Stich + etwas weniger Kontrast in den Schatten.
-  ctx.globalCompositeOperation = "soft-light";
-  ctx.fillStyle = "rgba(255, 170, 90, 0.38)";
-  ctx.fillRect(0, 0, w, h);
-  ctx.globalCompositeOperation = "lighten";
-  ctx.fillStyle = "rgb(26, 20, 16)";
-  ctx.fillRect(0, 0, w, h);
+  if (style === "schwarzweiss") {
+    fill("saturation", "#808080");
+    fill("soft-light", "#3a3a3a", 0.35); // etwas mehr Tiefe
+    fill("lighten", "rgb(20, 20, 20)");
+  } else if (style === "blitz90") {
+    fill("soft-light", "rgba(40, 140, 160, 0.30)");
+    fill("overlay", canvasCopy(canvas), 0.22); // kraeftiger Kontrast
+    fill("screen", radial(0.05, [[0, "rgb(70,66,56)"], [1, "rgb(0,0,0)"]])); // Blitzkegel
+  } else if (style === "sofortbild") {
+    fill("saturation", "#808080", 0.22);
+    fill("screen", "rgb(30, 24, 20)"); // ausgewaschen
+    fill("soft-light", "rgba(255, 196, 170, 0.45)");
+    fill("lighten", "rgb(52, 44, 40)");
+  } else {
+    fill("soft-light", "rgba(255, 170, 90, 0.38)");
+    fill("lighten", "rgb(26, 20, 16)");
+  }
   // Filmkorn.
-  ctx.globalCompositeOperation = "overlay";
-  ctx.globalAlpha = 0.22;
-  ctx.fillStyle = ctx.createPattern(grainTile(), "repeat")!;
-  ctx.fillRect(0, 0, w, h);
-  ctx.globalAlpha = 1;
+  fill("overlay", ctx.createPattern(grainTile(), "repeat")!, style === "sofortbild" ? 0.14 : style === "schwarzweiss" ? 0.3 : 0.22);
   // Vignette.
-  ctx.globalCompositeOperation = "multiply";
-  const vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.42, w / 2, h / 2, Math.max(w, h) * 0.75);
-  vignette.addColorStop(0, "rgba(255,255,255,1)");
-  vignette.addColorStop(1, "rgba(70,50,40,1)");
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, w, h);
+  fill(
+    "multiply",
+    radial(0.42, [[0, "rgba(255,255,255,1)"], [1, style === "sofortbild" ? "rgba(170,150,140,1)" : style === "schwarzweiss" ? "rgba(48,48,48,1)" : "rgba(70,50,40,1)"]])
+  );
   ctx.restore();
 
-  // Datumsstempel ('26 12 17).
-  const yy = String(date.getFullYear()).slice(2);
-  const stamp = `'${yy} ${String(date.getMonth() + 1).padStart(2, "0")} ${String(date.getDate()).padStart(2, "0")}`;
-  ctx.save();
-  ctx.font = `${Math.round(w * 0.04)}px "Courier New", monospace`;
-  ctx.textAlign = "right";
-  ctx.textBaseline = "bottom";
-  ctx.shadowColor = "rgba(255, 110, 20, 0.85)";
-  ctx.shadowBlur = Math.round(w * 0.012);
-  ctx.fillStyle = "rgba(255, 150, 50, 0.95)";
-  ctx.fillText(stamp, w - w * 0.05, h - h * 0.04);
-  ctx.restore();
+  // Datumsstempel ('26 12 17) nur bei den Modellen, die ihn in echt haetten.
+  if (style === "klassik" || style === "blitz90") {
+    const yy = String(date.getFullYear()).slice(2);
+    const stamp = `'${yy} ${String(date.getMonth() + 1).padStart(2, "0")} ${String(date.getDate()).padStart(2, "0")}`;
+    ctx.save();
+    ctx.font = `${Math.round(w * (style === "blitz90" ? 0.052 : 0.04))}px "Courier New", monospace`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    ctx.shadowColor = "rgba(255, 110, 20, 0.85)";
+    ctx.shadowBlur = Math.round(w * 0.012);
+    ctx.fillStyle = "rgba(255, 150, 50, 0.95)";
+    ctx.fillText(stamp, w - w * 0.05, h - h * 0.04);
+    ctx.restore();
+  }
   return canvas;
+}
+
+// Kopie des Bildes als Muster-Quelle (fuer den Kontrast-Schub).
+function canvasCopy(source: HTMLCanvasElement): CanvasPattern {
+  const c = document.createElement("canvas");
+  c.width = source.width;
+  c.height = source.height;
+  c.getContext("2d")!.drawImage(source, 0, 0);
+  return source.getContext("2d")!.createPattern(c, "no-repeat")!;
 }
 
 export function canvasToJpeg(canvas: HTMLCanvasElement, quality = 0.82): Promise<Blob | null> {

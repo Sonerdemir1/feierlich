@@ -280,6 +280,7 @@ export default async function EventDetailPage({
     <CameraTab
       cameraEnabled={event.cameraEnabled}
       shotLimit={event.cameraShotLimit}
+      cameraStyle={event.cameraStyle}
       film={event}
       shots={cameraStats.reduce((n, g) => n + g._count._all, 0)}
       shooters={cameraStats.length}
