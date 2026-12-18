@@ -3,9 +3,7 @@ import { LookCards } from "@/components/einladung/LookCards";
 import { homepageCopy } from "@/lib/translations/homepage";
 import type { Locale } from "@/lib/i18n";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
-import { FilmStory } from "./FilmStory";
-import { Carousel, FlipIn, Marquee } from "./GalleryStage";
-import motionStyles from "./gallery.module.css";
+import { PhotoHero, PhotoStory } from "./PhotoStory";
 import { HeroPhone } from "./HeroPhone";
 import styles from "./site.module.css";
 
@@ -119,28 +117,9 @@ export function HomePage({ packages, photoVideoAddOn, locale }: HomePageProps) {
   return (
     <div className={styles.page}>
       <SiteHeader locale={locale} />
+      <PhotoHero lang={locale === "tr" ? "tr" : "de"} trust={trustLine} />
+      <PhotoStory lang={locale === "tr" ? "tr" : "de"} />
       <HeroPhone copy={x.phoneHero} trust={trustLine} locale={locale} />
-      <Carousel {...x.hero} />
-      <Marquee />
-      <FilmStory copy={x.film} />
-
-      <section className={motionStyles.band}>
-        <h2 className={motionStyles.heading}>
-          {x.howTitle[0]}
-          <em>{x.howTitle[1]}</em>
-        </h2>
-        <div className={motionStyles.cards}>
-          {x.steps.map(([title, text], i) => (
-            <FlipIn key={title} index={i}>
-              <div className={motionStyles.step}>
-                <span>{i + 1}</span>
-                <strong>{title}</strong>
-                <p>{text}</p>
-              </div>
-            </FlipIn>
-          ))}
-        </div>
-      </section>
 
       <section className={`${styles.band} ${styles.sand}`} id="vorlagen">
         <h2 className={styles.title}>{t.vorlagen.heading}</h2>
